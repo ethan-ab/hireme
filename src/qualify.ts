@@ -9,6 +9,7 @@ export type Input = {
 export type Verdict = { label: 'direct' | 'skill' | 'adjacent' | 'unrelated' }
 export type Reviewer = {
   assess: (input: Input) => Promise<Verdict>
+  chooseEvaluation?: (input: {task:string, duty:string, passages:string[]}) => Promise<number>
   close: () => Promise<void>
 }
 export type Qualification = {
@@ -17,7 +18,7 @@ export type Qualification = {
   progress?: (done: number, total: number) => void
 }
 
-async function openLocal(): Promise<Reviewer & {draft:(page:string)=>Promise<Record<string,string>>}> {
+async function openLocal(): Promise<Reviewer & {draft:(page:string,topics?:string[])=>Promise<Record<string,string>>}> {
   try {
     const {openReviewer} = await import(new URL('../ai/local.mjs', import.meta.url).href)
     return await openReviewer()
@@ -27,10 +28,10 @@ async function openLocal(): Promise<Reviewer & {draft:(page:string)=>Promise<Rec
   }
 }
 
-export async function draftFromWebsite(product: string, excerpt: string) {
+export async function draftFromWebsite(product: string, excerpt: string, topics?: string[]) {
   const model = await openLocal()
   try {
-    const fields = await model.draft(excerpt)
+    const fields = await model.draft(excerpt,topics)
     // Keep the page-derived search when the model cannot substantiate its draft.
     try { return draftProfile(product,excerpt,fields) }
     catch { return undefined }
@@ -85,9 +86,9 @@ export function relevance(hit: Hit, priority: number) {
 // misses from the review queue. Never promote unassessed roles in AI mode.
 export async function qualify(profile: Profile, companies: {roles: Hit[]}[], options: Qualification) {
   const summary = {model:'Qwen2.5-1.5B-Instruct Q4_K_M', evaluated:0, promoted:0,
-    demoted:0, guarded:0, pending:0, failed:0, decisions:0}
+    demoted:0, guarded:0, pending:0, failed:0, decisions:0, inferredEvaluations:0}
   const queues: Hit[][] = []
-  const score = (r: Hit) => relevance(r,r.rulePriority ?? 0)
+  const score = (r: Hit) => relevance(r,r.rulePriority ?? 0) + (r.passages?.length ? 80 : 0)
   for (const {roles} of companies) {
     const eligible: Hit[] = []
     for (const role of roles) {
@@ -140,6 +141,18 @@ export async function qualify(profile: Profile, companies: {roles: Hit[]}[], opt
           title: role.title.slice(0,180), before: role.neighbors?.[0] ?? '',
           quote: role.evidence, after: role.neighbors?.[1] ?? ''
         }))
+        if (verdict.label === 'direct' && role.passages?.length && reviewer.chooseEvaluation) {
+          const index = await reviewer.chooseEvaluation({
+            task:profile.task.slice(0,320),duty:role.evidence,passages:role.passages.slice()
+          })
+          // The model can only select a source sentence. Never accept generated evidence.
+          if (Number.isInteger(index) && index >= 0 && index < role.passages.length) {
+            role.commercial = {category:'evaluating',evidence:role.passages[index]}
+            role.intentSource = 'local-ai'
+            role.question = 'Which requirements are guiding the evaluation?'
+            summary.inferredEvaluations++
+          }
+        }
         role.assessment = verdict
         role.status = 'assessed'
         summary.evaluated++

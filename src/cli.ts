@@ -170,7 +170,7 @@ export function render(report: DisplayReport) {
     const change = 'change' in hit ? '[' + hit.change + '] ' : ''
     const signal = hit.commercial
     lines.push('', String(i+1).padStart(2,'0') + '  ' + change + hit.company, '    ' + hit.title, '')
-    if (signal) lines.push('    ' + categories[signal.category], '    “' + signal.evidence + '”')
+    if (signal) lines.push('    ' + categories[signal.category] + (hit.intentSource === 'local-ai' ? ' · local AI interpretation' : ''), '    “' + signal.evidence + '”')
     if (signal?.evidence !== hit.evidence) lines.push('    Task · “' + hit.evidence + '”')
     if (hit.sample) lines.push('', '    Opportunity', '    ' + hit.sample)
     const buyer = hit.reportingLine?.role ?? report.suggestedBuyer

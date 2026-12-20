@@ -15,6 +15,50 @@ const selection = 'Decide what to keep, replace or buy for CRM, enrichment, and 
 const cost = 'Monitor enrichment usage, API costs, vendor overlap and cost per enriched record.'
 const job = text=>({title:'GTM Engineer',url:'https://example.org/job',text})
 
+test('descriptive product terms win over marketing filler and joined fragments',async()=>{
+  const html='<title>A complete system for human and AI customer service</title>'+
+    '<h1>A complete system forAI and humancustomer service</h1>'+
+    '<meta name="description" content="A natively integrated assistant enabling perfect experiences.">'+
+    '<p>Human and AI. Human. Customer service.</p>'
+  const profile=await deriveOffer('unrelated.example',parsePage(html),async(_name,_excerpt,topics)=>{
+    assert.deepEqual(topics,['customer service'])
+    return {task:'Provide customer support',direct:['answer customer questions'],detectedSignals:['customer service'],
+      queries:['private invented text'],buyer:'Support manager',sample:'Draft two replies.'}
+  })
+  assert.equal(profile.recipe,'local-draft')
+  assert.ok(profile.queries.includes('customer support'))
+  assert.ok(!profile.queries.some(q=>/human|complete system|invented|forAI/i.test(q)))
+  assert.equal(matcher(profile)(job('Own human resources and employee relations.')),undefined)
+})
+
+test('local evaluation selection uses an exact distant passage and can abstain',async()=>{
+  const profile=await derive('<title>Customer service software</title>')
+  const task='Manage our customer service chatbot across all channels.'
+  const decision='Extend our chatbot while assessing the fit of additional solutions for new channels.'
+  const extra='We are exploring new tools for our chatbot in another region.'
+  const descriptionPlain=[task,'Attend product meetings.','Coordinate shifts.','Train colleagues.',
+    'Experience evaluating chatbot solutions.','We will not evaluate chatbot solutions.',
+    'Evaluate novel legal questions and craft practical solutions for the chatbot.',
+    'You know how a chatbot engineer evaluates a vendor.',
+    'Review chatbot security settings for AI tools.',
+    'Compare payroll providers for the finance team.',decision,extra].join('\n')
+  const load=async()=>JSON.stringify({jobs:[{title:'Operations lead',jobUrl:'https://example.org/job',descriptionPlain}]})
+  for (const index of [0,-1,99,'invented']) {
+    let seen
+    const ai={limit:1,open:async()=>({assess:async()=>({label:'direct'}),close:async()=>{},
+      chooseEvaluation:async({passages})=>{seen=passages;return index}})}
+    const report=await scan(profile,[['Example','ashby','co']],1,load,undefined,ai)
+    assert.deepEqual(seen,[decision,extra])
+    const hit=report.shortlist[0]
+    assert.equal(hit.evidence,task)
+    assert.equal(hit.commercial.category,index===0?'evaluating':'internal')
+    assert.equal(hit.commercial.evidence,index===0?decision:task)
+    assert.equal(hit.intentSource,index===0?'local-ai':undefined)
+    assert.equal(report.qualification.inferredEvaluations,index===0?1:0)
+    assert.ok(!JSON.stringify(report).includes(extra))
+  }
+})
+
 test('corroborated tasks beat delivery channels without a domain or saved template',async()=>{
   assert.equal(sales.recipe,'website')
   assert.ok(sales.detectedSignals.includes('find contact details'))

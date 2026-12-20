@@ -5,7 +5,7 @@ import { discover, discoverBoards, type Market } from './market.js'
 import type { Profile } from './profile.js'
 import { qualify, relevance, type Qualification, type Verdict } from './qualify.js'
 import { assignedTask } from './offer.js'
-import { buildDecision, commercial, intermediaryEvidence, supplierDecision, type Commercial } from './commercial.js'
+import { buildDecision, commercial, evaluationPassages, intermediaryEvidence, supplierDecision, type Commercial } from './commercial.js'
 
 export type Board = [string, 'ashby' | 'greenhouse', string]
 type Job = { title: string, url: string, text: string }
@@ -16,6 +16,8 @@ export type Hit = Omit<Job, 'text'> & {
   status?: 'assessed' | 'pending' | 'guarded' | 'failed' | 'decision'
   rulePriority?: number, warning?: string, neighbors?: [string,string]
   assessment?: Verdict, tools?: string[]
+  passages?: string[]
+  intentSource?: 'local-ai'
   sharedTerms?: string[]
   preferredTerms?: string[]
   commercial?: Commercial
@@ -162,7 +164,12 @@ export function matcher(profile: Profile, context = false) {
       const shared = [...new Set([...preferred,...(profile.focus ?? []).filter(term => contains(description,term))])]
       if (shared.length) best.sharedTerms = shared
     }
-    if (context && best) best.neighbors = [lines[bestIndex-1]?.slice(-320) ?? '',lines[bestIndex+1]?.slice(0,320) ?? '']
+    if (context && best) {
+      best.neighbors = [lines[bestIndex-1]?.slice(-320) ?? '',lines[bestIndex+1]?.slice(0,320) ?? '']
+      if (!best.warning && intentTerms.length && (!best.commercial || ['internal','unclear','existing'].includes(best.commercial.category))) {
+        best.passages = evaluationPassages(lines,intentTerms,best.evidence)
+      }
+    }
     return best
   }
 }
@@ -260,6 +267,7 @@ export async function scan(profile: Profile, boards: Board[], limit: number,
   const grouped = buyers.map(({company, roles}) => {
     for (const role of roles) {
       delete role.neighbors
+      delete role.passages
       if (ai && !role.priority) {
         delete role.sample
         delete role.question

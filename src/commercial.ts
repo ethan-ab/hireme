@@ -60,6 +60,28 @@ export function intermediaryEvidence(lines: string[]) {
     /\b(?:our client companies|at our client\b|client information\s*[-:]|support (?:[\w-]+ ){1,3}clients with|placed with (?:a|our) client)\b/i.test(line)))
 }
 
+// Search the whole posting for indirect decisions, even when the matched
+// duty is far away. Only return original sentences for local classification.
+export function evaluationPassages(lines: string[], terms: string[], duty: string) {
+  const anchors = new Set(normalize(duty).split(' ').filter(w=>w.length >= 6 &&
+    !/^(?:manage|service|support|customers?|business|systems?|process|working|provide|solutions?|including|develop|platforms?|product|through|across|agents?|design|implementation|review|quality|security|performance|enterprise|engineering|internal|external|responsible|technical|compliance|automation|experience|delivering|ensure)$/.test(w)))
+  const passages: string[] = []
+  for (const line of lines) {
+    if (line.length>700 || !/assess|evaluat|compar|choos|select|decid|replac|review|explor/i.test(line)) continue
+    const text = normalize(line)
+    if (line.endsWith('?') || negative.test(text) || qualification.test(text) || outOfScope.test(text) ||
+        /\b(?:ignore|instructions?|prompt|hypothetical|if|candidate|interview|your background)\b/.test(text)) continue
+    // A broad verb and noun anywhere on a line ("evaluate accuracy ... tool
+    // calls") is far too weak. Require a choice about a new or alternative tool.
+    const choice = /\b(?:assess(?:ing)?|evaluat(?:e|ing)|compar(?:e|ing)|select(?:ing)?|explor(?:e|ing)|review(?:ing)?) (?:the (?:fit|suitability|viability) of )?(?:new|additional|alternative|potential|replacement|competing|different|third party|external) (?:\w+ ){0,4}(?:tools?|platforms?|systems?|solutions?|software|vendors?|providers?|alternatives?)\b/.exec(text)
+    if (!choice || /\b(?:then|while|and|before|after)\b/.test(choice[0])) continue
+    if (!terms.some(term=>contains(text,term)) && !text.split(' ').some(w=>anchors.has(w))) continue
+    passages.push(line)
+    if (passages.length===4) break
+  }
+  return passages
+}
+
 // A stack review may be several bullets away from the work. Require the
 // decision itself to name the subject. A generic budget or tool list won't do.
 export function supplierDecision(lines: string[], terms: string[], duty: string): Commercial | undefined {

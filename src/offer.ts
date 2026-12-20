@@ -53,7 +53,8 @@ function topics(page: ReturnType<typeof parsePage>, domain: string) {
           const group = words.slice(k,k+3)
           const phrase = group.join(' ')
           const key = normalize(phrase)
-          if (key.length < 3 || key.length > 55 || !/\p{L}/u.test(key) || vague.test(key) ||
+          if (key.length < 3 || key.length > 55 || !/\p{L}/u.test(key) || vague.test(key) || /[a-z][A-Z]{2,}$/.test(phrase) ||
+              /^(?:human|complete system|natively integrated|fully integrated|fully featured)$/.test(key) ||
               /\b\d+\b/.test(key) && !/^[A-Z]{2,8} \d{1,4}$/.test(phrase) ||
               group.some(w=>w.length > 24) || /^\d/.test(key)) continue
           const acronym = /^[A-Z]{2,8}(?: \d{1,4})?$/.test(phrase)
@@ -89,19 +90,24 @@ function topics(page: ReturnType<typeof parsePage>, domain: string) {
   }
   const ranked = [...candidates.values()].sort((a,b)=>b.score-a.score)
   const selected: string[] = []
-  for (const {phrase,score} of ranked) {
+  for (const {phrase,score,sources} of ranked) {
     if (score<7 || selected.length===5) break
+    // Don't fill remaining query slots with fragments from the description
+    // when the title already supplies a much stronger phrase.
+    if (selected.length && !sources.has(0) && !sources.has(1) && score < ranked[0].score - 5) continue
     const key = normalize(phrase)
     if (incidental.test(key) && ranked.some(c=>!incidental.test(c.phrase) && c.score>=7)) continue
     if (/^(?:logging|each)\b/.test(key)) continue
     const root = key.replace(/s$/,'')
-    if (selected.some(s=>contains(normalize(s).replace(/s$/,''),root) || contains(key,s))) continue
+    // Adjacent inline tags sometimes join a heading to a previously seen phrase.
+    if (selected.some(s=>contains(normalize(s).replace(/s$/,''),root) || contains(key,s) ||
+      (s.includes(' ') && key.endsWith(normalize(s))))) continue
     selected.push(phrase)
   }
   return selected
 }
 
-export type Draft = (product:string,excerpt:string)=>Promise<Profile | undefined>
+export type Draft = (product:string,excerpt:string,topics?:string[])=>Promise<Profile | undefined>
 
 export async function deriveOffer(product: string, page: ReturnType<typeof parsePage>, draft?: Draft) {
   // Only public heading/metadata phrases and their local vocabulary entries
@@ -151,11 +157,13 @@ export async function deriveOffer(product: string, page: ReturnType<typeof parse
     const verb = [stem,stem+'e',stem.replace(/(.)\1$/,'$1')].find(v=>action.test(v))
     if (verb) direct.push(verb+' '+object,verb+' '+object+'s')
   }
-  const generated = draft && !translated.length ? await draft(product,excerpt) : undefined
+  const generated = draft && !translated.length ? await draft(product,excerpt,topicsFound) : undefined
   const stem = (word:string)=>word.replace(/(?:ing|es|s)$/,'')
   const words = new Set(related.flatMap(t=>t.split(' ')).filter(w=>w.length>=3 && !vague.test(w)).map(stem))
-  const relevant = (s:string)=>normalize(s).split(' ').some(w=>words.has(stem(w)))
-  const grounded = generated && relevant(generated.task) && generated.direct.some(relevant) &&
+  const relevant = (s:string)=>related.some(t=>t.includes(' ') && contains(normalize(s),t)) ||
+    normalize(s).split(' ').some(w=>words.has(stem(w)))
+  const grounded = generated && relevant(generated.task) && (generated.direct.some(relevant) ||
+    generated.detectedSignals?.some(term=>contains(normalize(excerpt),term) && relevant(term))) &&
     (!capability || (generated.task.split(/\s+/).length >= 5 && (generated.sample ?? '').split(/\s+/).length >= 6)) ? generated : undefined
   const modelPhrases = grounded?.direct.filter(relevant) ?? []
   return validateProfile({
