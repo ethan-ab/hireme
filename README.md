@@ -48,8 +48,9 @@ For a **live search**, give HireMe a website. It reads the public page, extracts
 
 ```sh
 node bin/hireme.js https://victorious.com --limit 5
+node bin/hireme.js use-munch.com --signal evaluating --signal cost_review
 node bin/hireme.js alpic.ai --signal build_vs_buy
-node bin/hireme.js --offer "contract review and renewal tracking"
+node bin/hireme.js gusto.com --offer "payroll processing and benefits administration" --prefer "United States"
 ```
 
 Check the detected terms. HireMe expands common phrases into the wording used in job descriptions, including a small French, German and Spanish glossary. If a site is vague, blocked or covers multiple products, use `--offer` to describe the work in English. HireMe sends short search phrases to public job services. Use `--source boards` to skip keyword discovery.
@@ -95,7 +96,9 @@ HireMe looks through the posting for a decision about the work you sell. When it
 | Signal | What the posting says |
 | --- | --- |
 | 🟢 `seeking` | The company wants a provider or is inviting proposals. |
+| 🟠 `evaluating` | A team is comparing tools or deciding which providers to keep or replace. |
 | 🟠 `build_vs_buy` | The team is weighing building a solution against adopting one. A purchase is unconfirmed. |
+| 🟠 `cost_review` | Someone is responsible for monitoring or reducing relevant vendor costs. |
 | 🟢 `existing` | The team works with outside help. A new contract is uncertain. |
 | 🟡 `internal` | Someone will do the work in-house. |
 | ⚪ `unclear` | The relationship needs a closer look. |

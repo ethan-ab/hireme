@@ -1,6 +1,6 @@
 import { clean, contains, normalize, parsePage } from './text.js'
 import { validateProfile, type Profile } from './profile.js'
-import { englishTerms, expandTerms } from './vocabulary.js'
+import { capabilities, englishTerms, expandTerms } from './vocabulary.js'
 
 // Boundaries and marketing filler, independent of the industry being searched.
 const filler = new Set((
@@ -28,8 +28,8 @@ const action = /\b(?:build|develop|test|implement|deliver|own|maintain|improve|p
 // A noun phrase alone is never a job assignment.
 export function assignedTask(text: string, key: string) {
   const index = (' '+text+' ').indexOf(' '+key+' ')
-  const before = text.slice(Math.max(0,index-65),index)
-  return index >= 0 && (action.test(before) || before.endsWith('our ') || action.test(key.split(' ')[0])) &&
+  const before = text.slice(Math.max(0,index-100),index)
+  return index >= 0 && (action.test(before) || /\bstand up\b/.test(before) || before.endsWith('our ') || /^(research|identify|administer|reconcile) /.test(key) || action.test(key.split(' ')[0])) &&
     !/\b(experience (?:in|with|of)|familiarity|knowledge of|previously|preferred|skills|no|never|not|don t|nice to have|must have|you have)\b/.test(text)
 }
 
@@ -108,7 +108,8 @@ export async function deriveOffer(product: string, page: ReturnType<typeof parse
   // become discovery queries. Model output stays local.
   const header = [page.title,page.heading,page.description.slice(0,350)].filter(s=>!unsafe.test(s)).join(' · ')
   const translated = page.language === 'en' ? [] : englishTerms(header)
-  const topicsFound = translated.length ? translated.slice(0,5) : topics(page,product)
+  const capability = capabilities(header,page.text)
+  const topicsFound = capability?.topics ?? (translated.length ? translated.slice(0,5) : topics(page,product))
   const excerpt = clean([page.title,page.heading,page.description.slice(0,320),
     ...new Set(page.headings.slice(0,8))].join('\n')).slice(0,1000)
   if (!topicsFound.length) {
@@ -116,7 +117,7 @@ export async function deriveOffer(product: string, page: ReturnType<typeof parse
     return draft(product,excerpt)
   }
   const expanded = expandTerms(topicsFound)
-  const queries = expanded.slice(0,5)
+  const queries = capability?.queries ?? expanded.slice(0,5)
   const scope = new Intl.ListFormat('en',{type:'disjunction'}).format(topicsFound.slice(0,3))
   const terms = new Set(expanded.map(normalize))
   for (const term of [...terms]) {
@@ -140,7 +141,7 @@ export async function deriveOffer(product: string, page: ReturnType<typeof parse
     // The acronym on its own still cannot qualify a job.
     if (queries.length<5 && !queries.includes(token) && [...counts.values()].some(n=>n>=3)) queries.push(token)
   }
-  const related = [...terms].slice(0,20)
+  const related = [...terms].slice(0,40)
   const direct = topicsFound.map(t=>action.test(normalize(t).split(' ')[0]) ? normalize(t) : 'manage '+normalize(t))
   // Job listings often reverse "invoice processing" into "process invoices".
   for (const phrase of topicsFound) {
@@ -154,16 +155,17 @@ export async function deriveOffer(product: string, page: ReturnType<typeof parse
   const stem = (word:string)=>word.replace(/(?:ing|es|s)$/,'')
   const words = new Set(related.flatMap(t=>t.split(' ')).filter(w=>w.length>=3 && !vague.test(w)).map(stem))
   const relevant = (s:string)=>normalize(s).split(' ').some(w=>words.has(stem(w)))
-  const grounded = generated && relevant(generated.task) && generated.direct.some(relevant) ? generated : undefined
+  const grounded = generated && relevant(generated.task) && generated.direct.some(relevant) &&
+    (!capability || (generated.task.split(/\s+/).length >= 5 && (generated.sample ?? '').split(/\s+/).length >= 6)) ? generated : undefined
   const modelPhrases = grounded?.direct.filter(relevant) ?? []
   return validateProfile({
-    product, recipe:grounded ? 'local-draft' : 'website', detectedSignals:topicsFound,
-    task:grounded ? grounded.task+' ('+scope+')' : 'Look for work involving '+scope+'.',
+    product, recipe:grounded ? 'local-draft' : 'website', detectedSignals:capability?.evidence ?? topicsFound,
+    task:grounded ? grounded.task+' ('+scope+')' : capability?.task ?? 'Look for work involving '+scope+'.',
     queries, focus:expanded, intentTerms:related, serviceTerms:expanded,
     direct:[...new Set([...direct,...modelPhrases])], related,
-    reviewIfPresent:['nice to have','prior experience','familiarity with','previously','preferred','not required',
+    reviewIfPresent:['nice to have','prior experience','familiarity with','previously','preferred','not required','have experience','knowledge of',
       'you have','passion for','interest in','no experience','will not','never','not expected to'],
-    buyer:grounded?.buyer, sample:grounded?.sample ?? 'Demonstrate one workflow involving '+queries[0]+' with fictional data.',
+    buyer:capability?.buyer ?? grounded?.buyer, sample:capability?.sample ?? grounded?.sample ?? 'Demonstrate one workflow involving '+queries[0]+' with fictional data.',
     question:'Which part of this work is hardest for your team today?'
   })
 }

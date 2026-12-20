@@ -73,14 +73,21 @@ function validate(verdict: Verdict): Verdict {
 
 const action = /\b(build|develop|collect|configure|maintain|implement|automate|research|manage|respond|answer|resolve|triage|handle|provide|translate|localize|own|identify|design|write|create|deliver|use)\b/i
 
+// Keep AI selection and the final shortlist in the same order. Prefer
+// multiple independent hints over a lone mention in company boilerplate.
+export function relevance(hit: Hit, priority: number) {
+  const intent = hit.commercial ? commercialRank[hit.commercial.category] : 0
+  const preference = Math.min(hit.preferredTerms?.length ?? 0, 3)
+  return intent * 200 + preference * 40 + priority * 10 + Math.min(hit.sharedTerms?.length ?? 0,5)
+}
+
 // Spend the budget across employers first. Mix direct candidates with possible
 // misses from the review queue. Never promote unassessed roles in AI mode.
 export async function qualify(profile: Profile, companies: {roles: Hit[]}[], options: Qualification) {
   const summary = {model:'Qwen2.5-1.5B-Instruct Q4_K_M', evaluated:0, promoted:0,
-    demoted:0, guarded:0, pending:0, failed:0}
+    demoted:0, guarded:0, pending:0, failed:0, decisions:0}
   const queues: Hit[][] = []
-  const score = (r: Hit) => (r.commercial ? commercialRank[r.commercial.category] * 100 : 0)
-    + (r.rulePriority ?? 0) * 10 + Math.min(r.sharedTerms?.length ?? 0,5)
+  const score = (r: Hit) => relevance(r,r.rulePriority ?? 0)
   for (const {roles} of companies) {
     const eligible: Hit[] = []
     for (const role of roles) {
@@ -91,6 +98,13 @@ export async function qualify(profile: Profile, companies: {roles: Hit[]}[], opt
         role.reason = guard
         role.status = 'guarded'
         summary.guarded++
+      } else if (role.rulePriority && role.commercial &&
+          ['evaluating','build_vs_buy','cost_review','seeking'].includes(role.commercial.category)) {
+        // The small model classifies a single duty, not purchasing decisions.
+        // Keep independently scoped decisions separate from model verdicts.
+        role.status = 'decision'
+        role.priority = role.rulePriority
+        summary.decisions++
       } else {
         role.status = 'pending'
         role.reason = 'Not assessed within the AI limit'

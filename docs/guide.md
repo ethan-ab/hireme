@@ -10,6 +10,8 @@ If the page is blocked or lacks usable phrases, interactive searches ask once wh
 
 ```sh
 hireme getharvest.com
+hireme use-munch.com --signal evaluating --signal cost_review
+hireme gusto.com --offer "payroll processing and benefits administration" --prefer "United States"
 hireme --offer "time tracking and invoicing"
 hireme example.com --offer "solar panel installation" --source boards
 hireme https://www.klientboost.com --profile paid-media --limit 5
@@ -20,6 +22,10 @@ Use public wording only. Search terms extracted from the page or your descriptio
 The [local vocabulary](../src/vocabulary.ts) expands common tasks into phrases used by employers. For example, a meeting scheduling search can find a job that assigns calendar management. A small glossary maps selected French, German and Spanish phrases to English. For other wording, supply an English description with `--offer`. Inspect the actual outbound terms in `market.searches` in JSON.
 
 Check `detectedSignals` and `task` in JSON. Phrase extraction and job matching work best in English. A slogan, a broad feature list or a page that needs JavaScript may give weak results. Choose a specific product page or supply the work yourself when that happens.
+
+HTTP 403 means the site declined the page request. Use the domain with `--offer` to skip fetching that page. Job searches still use the public description. The domain helps exclude the seller's own postings.
+
+Use `--prefer` to prioritize a phrase in the title or posting within each commercial category. Repeat it up to ten times. These preferences stay local. A mention anywhere in the posting can boost rank, including company boilerplate. Check `preferredTerms` in JSON. This is a ranking hint, not a location filter.
 
 Each profile can list `focusTerms`, such as integrations or target industries. For URL searches HireMe saves the ones found on the page in `focus`. When two roles have the same commercial category and task priority, shared terms in the posting raise the role's rank, including during selection for local AI review. Check `sharedTerms` in JSON or the shared terms column in CSV. This overlap alone cannot qualify a job.
 
@@ -41,7 +47,9 @@ Website and description searches use the extracted subjects as `serviceTerms` to
 | Category | How to interpret it |
 |---|---|
 | 🟢 Seeking a provider | Explicit search, provider selection or tender. Check whether the invitation covers agencies, freelancers or both. |
+| 🟠 Evaluating tools or providers | A team is considering tools or reviewing which ones to keep or replace. |
 | 🟠 Considering external solutions | A build or buy decision. No vendor selection is implied. |
+| 🟠 Reviewing provider costs | The posting calls for monitoring or reducing relevant spending. A switch is unconfirmed. |
 | 🟢 Agency or vendor involvement | The role works with or manages outside help. An incumbent may already cover the need. This does not confirm current spend or a new contract. |
 | 🟡 Hiring internally | The posting assigns relevant work without a clear outside-provider signal. |
 | ⚪ Check relationship | Ambiguous wording, a possible intermediary or unclear vendor involvement. |
@@ -90,7 +98,7 @@ For an automatic search with `--ai`, the model can refine the task, sample and m
 
 1. Phrase matching and service-specific provider signals select candidate passages. The model cannot recover postings without a candidate passage.
 2. Rules keep explicit exclusions, qualifications and mentions of the product itself in review. A tool mention alone doesn't establish adoption. For related phrases, the quote also needs an action and any configured task signal.
-3. The model sees the task, criteria, title, quote and a short passage on each side. It labels the work direct, adjacent, unrelated or a skill. Only a direct label qualifies. The source supplies the quote and link. The profile supplies the sample and question.
+3. After exclusions, clear duties with explicit requests, tool evaluations, build decisions or provider cost reviews keep their rule-based rank. These roles have `status: "decision"` and count toward `qualification.decisions`. They use no model slots. For other candidates, the model sees the task, criteria, title, quote and a short passage on each side. Only a direct label qualifies an assessed role. The source supplies the quote and link.
 4. `--ai-limit` caps roles assessed (30 by default, up to 500). HireMe considers different employers first and reserves roughly every third slot for related work when available. `--limit` controls how many companies you see. Pending or failed roles stay in review. Exit code 2 also covers partial inference failures.
 
 In JSON, inspect `qualification` for role counts and `assessment`, `tools`, `rulePriority` and `status` for each candidate. Status `guarded` means a rule sent the role to review before inference. No classification establishes budget, willingness to buy or an identified buyer. See `examples/qualification.md` in the source checkout for the pilot results and limitations.
@@ -102,7 +110,7 @@ In JSON, inspect `qualification` for role counts and `assessment`, `tools`, `rul
 hireme --profile seo --signal seeking --signal existing --limit 10 --json
 ```
 
-The filter applies to the highest-ranked role per employer, before the display limit. Repeated signals are alternatives. `commercialCounts` describes classified companies before signal filtering. A zero count for `build_vs_buy` is omitted. `matchedCompanies` counts eligible results before the display limit. The `review` and `competitors` lists are separate and unfiltered. Offers without `serviceTerms` support only `--signal build_vs_buy`.
+The filter applies to the highest-ranked role per employer, before the display limit. Repeated signals are alternatives. `commercialCounts` describes classified companies before signal filtering. Zero counts for `build_vs_buy`, `evaluating` and `cost_review` are omitted. These three signals work even without `serviceTerms`. `matchedCompanies` counts eligible results before the display limit. The `review` and `competitors` lists are separate and unfiltered.
 
 ## Monitor a search
 

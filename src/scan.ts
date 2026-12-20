@@ -3,9 +3,9 @@ import { clean, contains, jobText, normalize } from './text.js'
 import { download } from './network.js'
 import { discover, discoverBoards, type Market } from './market.js'
 import type { Profile } from './profile.js'
-import { qualify, type Qualification, type Verdict } from './qualify.js'
+import { qualify, relevance, type Qualification, type Verdict } from './qualify.js'
 import { assignedTask } from './offer.js'
-import { buildDecision, commercial, commercialRank, intermediaryEvidence, type Commercial } from './commercial.js'
+import { buildDecision, commercial, intermediaryEvidence, supplierDecision, type Commercial } from './commercial.js'
 
 export type Board = [string, 'ashby' | 'greenhouse', string]
 type Job = { title: string, url: string, text: string }
@@ -13,10 +13,11 @@ export type Hit = Omit<Job, 'text'> & {
   evidence: string, phrase: string, reason?: string,
   sample?: string, question?: string, priority: number,
   source?: string, expiresAt?: string
-  status?: 'assessed' | 'pending' | 'guarded' | 'failed'
+  status?: 'assessed' | 'pending' | 'guarded' | 'failed' | 'decision'
   rulePriority?: number, warning?: string, neighbors?: [string,string]
   assessment?: Verdict, tools?: string[]
   sharedTerms?: string[]
+  preferredTerms?: string[]
   commercial?: Commercial
   reportingLine?: { role: string, evidence: string }
 }
@@ -72,6 +73,7 @@ export function matcher(profile: Profile, context = false) {
   const compile = (list: string[]) => list.map(phrase => ({phrase, key: ' ' + normalize(phrase) + ' '}))
   const direct = compile(profile.direct), related = compile(profile.related)
   const automatic = profile.recipe === 'website' || profile.recipe === 'local-draft'
+  const prospecting = automatic && profile.focus?.includes('B2B prospecting')
   const intentTerms = profile.intentTerms ?? [...(profile.serviceTerms ?? []), ...profile.direct, ...profile.related]
   const warnings = compile([...profile.reviewIfPresent, 'experience with', 'experience in',
     'prior experience', 'proven track record', 'previously', 'ability to', 'not responsible',
@@ -79,6 +81,7 @@ export function matcher(profile: Profile, context = false) {
     'skills to', 'experience building', 'must have experience', 'proven ability',
     'currently enrolled', 'degree in', 'pursuing a degree', 'years of prior experience'])
   return ({title, url, text}: Job): Hit | undefined => {
+    if (prospecting && !/\b(?:outbound|sales development|gtm|go.to.market|lead generation|prospecting|target accounts?|sales operations|revenue operations|crm|pipeline generation|sales intelligence)\b/i.test(title+' '+text)) return
     let best: Hit | undefined
     const lines = text.split(/\n|(?<=[.!?])\s+/).map(clean).filter(Boolean)
     let bestIndex = -1
@@ -92,6 +95,8 @@ export function matcher(profile: Profile, context = false) {
       const strong = exact || (automatic && assignedTask(sentence.trim(),found.key.trim()))
       const warning = /^(?:job title|position|role)\s*:/i.test(evidence)
         ? {phrase:'job heading'} : warnings.find(match)
+        ?? (automatic && /\b(?:server intake|allowlisting|for our clients|before clients ask|you can build|have hands on|sales demos|conduct demonstrations|block and govern)\b/.test(sentence)
+          ? {phrase:'verify responsibility and end user'} : undefined)
       const base = {title, url, evidence, phrase: found.phrase}
       if (warning || !strong) {
         if (!best || (context && !best.priority && best.warning && !warning)) {
@@ -101,7 +106,13 @@ export function matcher(profile: Profile, context = false) {
         continue
       }
       const variant = profile.variants?.find(v => contains(sentence, v.when))
-      const priority = variant || (automatic && found.phrase.includes(' ') && exact) ? 2 : 1
+      // Prefer a concrete deliverable to a passing mention elsewhere in the job.
+      const before = sentence.slice(0,sentence.indexOf(found.key))
+      const owns = /\b(?:build|own|develop|test|implement|maintain|ship|deploy|design|stand up|automate|manage|create|run|scale|improve|launch|operate)(?: \w+){0,4}$/.test(before)
+      const delivery = /\b(?:our|production|customer facing|customer use|agent facing|verification|for developers|developer journey|for external|internal external|launch|deploy|owned by|in production)\b/.test(sentence)
+      const multiple = automatic && related.some(item=>item.key!==found.key && match(item))
+      const priority = automatic && (delivery || multiple) ? 3 :
+        variant || (automatic && found.phrase.includes(' ') && (exact || owns)) ? 2 : 1
       if (!best || priority > best.priority) {
         bestIndex = index
         best = {...base, priority, sample: variant?.sample || profile.sample || profile.nextStep,
@@ -129,13 +140,26 @@ export function matcher(profile: Profile, context = false) {
     }
     if (best && !intermediary && !best.warning && best.commercial?.category !== 'competitor' &&
         best.commercial?.category !== 'seeking') {
-      const decision = buildDecision(lines,intentTerms)
-      if (decision) best.commercial = decision
+      const decision = buildDecision(lines,intentTerms) ?? supplierDecision(lines,intentTerms,best.evidence)
+      if (decision) {
+        best.commercial = decision
+        if (!best.priority && decision.category !== 'build_vs_buy' &&
+            intentTerms.some(t=>contains(normalize(decision.evidence),t))) {
+          bestIndex = lines.findIndex(line=>line.includes(decision.evidence))
+          best.evidence = decision.evidence
+          best.priority = 1
+          best.sample = profile.sample ?? profile.nextStep
+        }
+        best.question = decision.category === 'cost_review' ? 'How do you compare cost per usable result across providers?' :
+          decision.category === 'evaluating' ? 'What would a new provider need to improve over the current setup?' : best.question
+      }
     }
     if (best) best.reportingLine = reportingLine(lines)
-    if (best && profile.focus?.length) {
-      const description = normalize(text)
-      const shared = profile.focus.filter(term => contains(description,term))
+    if (best && (profile.focus?.length || profile.prefer?.length)) {
+      const description = normalize(title+' '+text)
+      const preferred = profile.prefer?.filter(term=>contains(description,term)) ?? []
+      if (preferred.length) best.preferredTerms = preferred
+      const shared = [...new Set([...preferred,...(profile.focus ?? []).filter(term => contains(description,term))])]
       if (shared.length) best.sharedTerms = shared
     }
     if (context && best) best.neighbors = [lines[bestIndex-1]?.slice(-320) ?? '',lines[bestIndex+1]?.slice(0,320) ?? '']
@@ -231,8 +255,8 @@ export async function scan(profile: Profile, boards: Board[], limit: number,
   const excluded = new Set(competitors.map(c=>c.company))
   const buyers = candidates.filter(c=>!excluded.has(c.company))
   const qualification = ai && await qualify(profile, buyers, ai)
-  const rank = (hit: Hit) => (hit.priority && hit.commercial ? commercialRank[hit.commercial.category] * 100 : 0)
-    + hit.priority * 10 + Math.min(hit.sharedTerms?.length ?? 0, 5) + (hit.status === 'assessed' ? 2 : hit.status === 'guarded' ? 1 : 0)
+  const rank = (hit: Hit) => hit.priority ? relevance(hit,hit.priority) :
+    hit.status === 'assessed' ? 2 : hit.status === 'guarded' ? 1 : 0
   const grouped = buyers.map(({company, roles}) => {
     for (const role of roles) {
       delete role.neighbors
@@ -245,15 +269,12 @@ export async function scan(profile: Profile, boards: Board[], limit: number,
     return { company, ...main, otherRoles }
   }).sort((a,b) => rank(b) - rank(a) || a.company.localeCompare(b.company))
   const direct = grouped.filter(g => g.priority > 0)
-  const decisions = direct.filter(g=>g.commercial?.category==='build_vs_buy').length
-  const commercialCounts: Partial<Record<Commercial['category'],number>> | undefined = profile.serviceTerms?.length ? {
-    ...(decisions ? {build_vs_buy:decisions} : {}),
-    seeking: direct.filter(g=>g.commercial?.category==='seeking').length,
-    existing: direct.filter(g=>g.commercial?.category==='existing').length,
-    internal: direct.filter(g=>g.commercial?.category==='internal').length,
-    unclear: direct.filter(g=>g.commercial?.category==='unclear').length,
-    competitor: competitors.length
-  } : decisions ? {build_vs_buy:decisions} : undefined
+  const counts: Partial<Record<Commercial['category'],number>> = profile.serviceTerms?.length ?
+    {seeking:0,existing:0,internal:0,unclear:0,competitor:competitors.length} : {}
+  for (const {commercial} of direct) {
+    if (commercial) counts[commercial.category] = (counts[commercial.category] ?? 0) + 1
+  }
+  const commercialCounts = Object.keys(counts).length ? counts : undefined
   const configured = new Set(boards.map(b => clean(b[0]).toLowerCase()))
   return {
     product: profile.product, task: profile.task, suggestedBuyer: profile.buyer,

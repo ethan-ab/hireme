@@ -1,5 +1,6 @@
 {
   "product": "B2B prospecting",
+  "intentTerms": ["prospecting", "contact sourcing", "lead lists", "data enrichment", "contact enrichment", "enrichment providers", "enrichment vendors", "sales intelligence"],
   "focusTerms": ["Salesforce", "HubSpot", "Clay", "waterfall enrichment", "mobile numbers", "email verification", "intent data", "CRM"],
   "promotionSignals": ["contacts", "decision makers", "contact lists", "new leads", "prospects", "target buyers"],
   "criteria": "Requires finding people, contacts or decision makers for new business. Exclude procurement, job recruiting, generic sales activity, and enrichment of existing records alone.",

@@ -30,12 +30,13 @@ const help = [
   '',
   '  --offer TEXT          describe your work in public terms instead of reading a website',
   '  --profile NAME|FILE   explicitly choose a template or saved search',
-  '  --signal TYPE         build_vs_buy or, for service profiles, seeking, existing, internal or unclear',
+  '  --signal TYPE         evaluating, build_vs_buy, cost_review, seeking, existing, internal or unclear',
   '  --once                watch once, preserving local history for the next run',
   '  --interval MINUTES    repeat watch every 60–10080 minutes (default: 1440)',
   '  --boards FILE         employer list (default: bundled boards.json)',
   '  --source MODE         all, boards or market (YubHub + Himalayas)',
   '  --query TERM          override market keywords, repeat up to 5 times',
+  '  --prefer TERM         prioritize matching job text within each signal (local, repeatable)',
   '  --pages N             Himalayas pages per keyword, 1–20 (default: 3)',
   '  --wide                20 pages per keyword, all matches, up to 500 AI checks if enabled',
   '  --save-profile FILE   write a reusable profile without overwriting a file',
@@ -59,7 +60,10 @@ async function automaticOffer(input: string | undefined, offer: string | undefin
     try {
       html = await download(url.href, true)
     } catch (error) {
-      reason = 'Could not read the website (' + clean((error as Error).message) + ').'
+      const message = clean((error as Error).message)
+      reason = message.startsWith('HTTP 403 ') ?
+        domain + ' refused HireMe’s website request (HTTP 403). Job boards have not been searched yet.' :
+        'Could not read the website (' + message + ').'
     }
     if (selected) {
       if (!html) throw Error(reason + ' Run with --profile alone to skip the website.')
@@ -86,7 +90,7 @@ async function automaticOffer(input: string | undefined, offer: string | undefin
     if (result) return result
     reason = 'Could not identify specific work in the description.'
   }
-  throw Error(reason + ' Try --offer "contract review and renewal tracking" using public terms.')
+  throw Error(reason + ' Use --offer with a short public description, for example --offer "payroll processing".')
 }
 
 export function shortlistCsv(report: Report) {
@@ -144,6 +148,7 @@ export function render(report: DisplayReport) {
     lines.push('Local AI · ' + ai.evaluated + ' roles assessed · ' + ai.promoted + ' promoted · ' +
       ai.demoted + ' downgraded · ' + ai.guarded + ' flagged by rules · ' + ai.pending + ' pending')
     if (ai.failed) lines.push('Incomplete assessment: ' + ai.failed + ' model failures')
+    if (ai.decisions) lines.push('Commercial signals retained by rules, outside AI review · ' + ai.decisions)
   }
   const coverage: string[] = []
   if (report.boards.length) coverage.push((report.boards.length - failed.length - stale.length) + '/' + report.boards.length + ' employer boards')
@@ -202,7 +207,7 @@ export async function main() {
     json: {type: 'boolean'}, yes: {type: 'boolean', short: 'y'},
     profile: {type: 'string'}, offer: {type:'string'}, boards: {type: 'string'}, limit: {type: 'string'},
     source: {type: 'string'}, query: {type: 'string', multiple: true}, pages: {type: 'string'}, wide: {type:'boolean'},
-    ai: {type:'boolean'}, 'ai-limit': {type:'string'},
+    ai: {type:'boolean'}, 'ai-limit': {type:'string'}, prefer:{type:'string',multiple:true},
     'save-profile': {type: 'string'}, csv:{type:'string'},
     signal:{type:'string',multiple:true}, once:{type:'boolean'}, interval:{type:'string'}
   }})
@@ -236,7 +241,8 @@ export async function main() {
   if (positionals.length > 1) throw Error('Supply at most one URL.')
   const limit = Number(values.limit ?? (values.wide || watching ? Number.MAX_SAFE_INTEGER : 20))
   const signals = values.signal && [...new Set(values.signal)].sort()
-  if (signals?.some(s=>!['seeking','build_vs_buy','existing','internal','unclear'].includes(s))) throw Error('Use --signal seeking, build_vs_buy, existing, internal or unclear.')
+  const filters = Object.keys(categories).filter(k=>k !== 'competitor')
+  if (signals?.some(s=>!filters.includes(s))) throw Error('Use --signal ' + filters.join(', ') + '.')
   const aiLimit = Number(values['ai-limit'] ?? (values.wide ? 500 : 30))
   if (values['ai-limit'] !== undefined && !values.ai) throw Error('Use --ai with --ai-limit.')
   if (!Number.isInteger(aiLimit) || aiLimit < 1 || aiLimit > 500) throw Error('--ai-limit must be between 1 and 500.')
@@ -246,7 +252,12 @@ export async function main() {
   const interactive = Boolean(process.stdin.isTTY && process.stderr.isTTY && !values.json && !values.yes)
   const profile: Profile = offline ? await loadProfile('seo') : !positionals.length && values.profile ?
     await loadProfile(values.profile) : await automaticOffer(positionals[0],values.offer,interactive && !watching,values.profile,values.ai)
-  if (signals?.some(s=>s !== 'build_vs_buy') && !profile.serviceTerms?.length) throw Error('This profile only supports --signal build_vs_buy. See hireme profiles.')
+  if (values.prefer) {
+    const terms = [...new Set(values.prefer.map(clean))]
+    if (terms.length>10 || terms.some(t=>t.length>100 || !/[\p{L}\p{N}]/u.test(t))) throw Error('Use up to 10 --prefer terms of 1–100 characters.')
+    profile.prefer = terms
+  }
+  if (signals?.some(s=>!['build_vs_buy','evaluating','cost_review'].includes(s)) && !profile.serviceTerms?.length) throw Error('This profile supports --signal build_vs_buy, evaluating or cost_review. See hireme profiles.')
   const terms = values.query ?? profile.queries ?? []
   const source = offline ? 'boards' : values.source ?? (values.query || (!values.boards && terms.length) ? 'all' : 'boards')
   if (source === 'boards' && (values.query || values.pages)) throw Error('Use --source all or market with --query or --pages.')
