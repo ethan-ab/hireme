@@ -7,7 +7,9 @@ import { join } from 'node:path'
 const temp = mkdtempSync(join(tmpdir(),'hireme-pack-'))
 const npm = (...args) => execFileSync(process.execPath,[process.env.npm_execpath,...args],{encoding:'utf8'})
 try {
-  const [pack] = JSON.parse(npm('pack','--json','--silent','--pack-destination',temp))
+  const result = JSON.parse(npm('pack','--json','--silent','--pack-destination',temp))
+  // npm 12 keys the result by package name; older versions return an array.
+  const [pack] = Object.values(result)
   const files = pack.files.map(entry=>entry.path)
   const expected = ['bin/hireme.js','boards.json','package.json','README.md','LICENSE','CONTRIBUTING.md',
     'skills/hireme/SKILL.md','skills/hireme/agents/openai.yaml','docs/demo.gif','docs/demo.png',

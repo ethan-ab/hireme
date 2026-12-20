@@ -1,8 +1,22 @@
 {
   "name": "hireme-local",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ethan-ab/hireme.git"
+  },
+  "homepage": "https://github.com/ethan-ab/hireme#readme",
+  "bugs": {
+    "url": "https://github.com/ethan-ab/hireme/issues"
+  },
   "description": "Find companies hiring for work you sell, with evidence from public job postings.",
-  "keywords": ["lead-generation", "job-postings", "sales-intelligence", "cli", "local-first"],
+  "keywords": [
+    "lead-generation",
+    "job-postings",
+    "sales-intelligence",
+    "cli",
+    "local-first"
+  ],
   "files": [
     "bin/hireme.js",
     "dist/*.js",

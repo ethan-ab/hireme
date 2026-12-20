@@ -29,3 +29,9 @@ To update the animation and static preview, run `npm run build` and then `python
 ## Review a matching change
 
 Use the same set of employers when comparing two versions. Check both the quoted responsibility and the relationship to the employer. Count companies worth researching separately from explicit provider requests. Report missing sources, false positives and sample size. Use synthetic data for committed fixtures. Keep live job exports local.
+
+## Publish a stable release
+
+Publish a GitHub Release from the intended commit with a new stable tag such as `v0.1.2`. The release workflow sets the version from the tag in its temporary checkout, runs tests and package checks on Node 20.19, 22 and 24, then publishes the verified Node 24 archive to npm as `hireme-local`. It uses npm trusted publishing for `ethan-ab/hireme` and `publish.yml`; no npm token is needed. The workflow does not commit version changes back to the branch.
+
+Pushes, tags alone, draft releases and releases marked as prereleases do not publish. Never reuse a published version. Check the Actions run and verify `npx -y hireme-local@latest --version` after npm finishes processing.
