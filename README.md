@@ -1,136 +1,144 @@
 <h1 align="center">
-  <img src="docs/hireme.svg" width="310" alt="HireMe">
+  <img src="docs/hireme.svg" width="230" alt="HireMe">
 </h1>
 
 <p align="center">
-  <strong>Find companies hiring for work you sell.</strong><br>
-  A free CLI that turns public job postings into a shortlist with quotes and source links.
+  <strong>Find sales leads in job posts.</strong><br>
+  Give HireMe your website. See which companies are comparing tools like yours, looking for an agency, or hiring in-house. Get the exact quote and a link to the job.
 </p>
 
 <p align="center">
-  <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp;
-  <a href="#examples">Examples</a> &nbsp;·&nbsp;
-  <a href="#ai-agents">AI agents</a> &nbsp;·&nbsp;
-  <a href="docs/guide.md">Guide</a> &nbsp;·&nbsp;
-  <a href="CONTRIBUTING.md">Contribute</a> &nbsp;·&nbsp;
-  <a href="LICENSE">MIT</a>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo.png">
-    <img src="docs/demo.gif" width="820" alt="HireMe reviews four fictional job postings. Filtering for active requests leaves Pine &amp; Loom, which wants an SEO agency for a site migration.">
-  </picture>
-  <br>
-  <sub>Four fictional postings. One company asking for an agency. &nbsp; <a href="docs/demo.png">Still image</a></sub>
+  Free, open-source CLI · No account, API key or AI setup required
 </p>
 
 ## Quickstart
 
-With Node.js 20.19+ and npm, try the [published CLI](https://www.npmjs.com/package/hireme-local) without cloning the repository:
+**If you sold CRM software, who would you call?** Try HubSpot’s website, then swap in your own domain.
+
+```sh
+npx -y hireme-local@latest hubspot.com --signal evaluating
+```
+
+HireMe scanned **5,089 job posts** and found **91 companies** with relevant work. Just **one** matched the `evaluating` filter:
+
+> **[Handshake · GTM Engineer](https://jobs.ashbyhq.com/handshake/fe9f2b1d-8d8f-49d9-bebc-9268f4d9b5da)**
+>
+> “Choose the stack: audit the tools and data flows we use today, then decide **what to keep, replace or buy** for CRM, enrichment, sequencing, dialing, marketing automation and attribution.”
+
+A job that mentions CRM might just require experience using one. This role includes deciding whether to replace it.
+
+**What to ask:** What would a new provider need to improve over the current setup?
+
+<sub>Requires Node.js 20.19+ and npm. Example from Dec 20, 2026, across 45 employer boards and remote listings. Results change as jobs expire. Remove <code>--signal evaluating</code> to see other matches.</sub>
+
+[Offline demo](#offline-demo) · [Examples](#examples) · [AI agents](#ai-agents) · [CLI guide](docs/guide.md) · [MIT](LICENSE)
+
+## Offline demo
+
+Four job posts mention SEO. Only one asks for an agency. Run the demo with fictional listings to see the difference:
 
 ```sh
 npx -y hireme-local@latest demo
-npx -y hireme-local@latest https://victorious.com --limit 5
 ```
 
-To run the offline demo from a source checkout instead, start in the repository root:
-
-```sh
-npm ci
-npm run demo
-npm run demo -- --signal seeking
-```
-
-The last command leaves **Pine & Loom** on the shortlist. They need help moving their site. HireMe suggests a sample you could send them and a question about timing.
-
-For a **live search**, give HireMe a website. It reads the public page, extracts the work you sell and starts searching. No account, API key or AI setup required.
-
-```sh
-node bin/hireme.js https://victorious.com --limit 5
-node bin/hireme.js use-munch.com --signal evaluating --signal cost_review
-node bin/hireme.js alpic.ai --signal build_vs_buy
-node bin/hireme.js gusto.com --offer "payroll processing and benefits administration" --prefer "United States"
-```
-
-Check the detected terms. HireMe expands common phrases into the wording used in job descriptions, including a small French, German and Spanish glossary. If a site is vague, blocked or covers multiple products, use `--offer` to describe the work in English. HireMe sends short search phrases to public job services. Use `--source boards` to skip keyword discovery.
-
-<details>
-<summary><strong>Install the <code>hireme</code> command</strong></summary>
-
-Install the published package globally:
-
-```sh
-npm install --global hireme-local
-hireme --version
-```
-
-The package is `hireme-local`, but the command is `hireme`. The public npm package named `hireme` belongs to a different project.
-
-</details>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo.png">
+    <img src="docs/demo.gif" width="760" alt="Four fictional SEO jobs: Pine &amp; Loom wants an agency, Cedar Bikes has one, Finch Maps is hiring in-house, and Iris Creative is a competitor.">
+  </picture>
+  <br>
+  <sub><a href="docs/demo.png">Still image</a> · Add <code>--signal seeking</code> to keep only Pine &amp; Loom.</sub>
+</p>
 
 ## Examples
 
-Use `node bin/hireme.js` in place of `hireme` if you're working from the checkout.
+**Which teams are evaluating prospecting tools?**
 
 ```sh
-# List optional templates for repeatable searches
-hireme profiles
-
-# Pick one offer on a multi-service website
-hireme https://www.klientboost.com --profile paid-media
-
-# Include existing agency relationships and export the evidence
-hireme --profile seo --signal seeking --signal existing --csv leads.csv
-
-# Check now, then every six hours until you press Ctrl+C
-hireme watch --profile bookkeeping --interval 360
+npx -y hireme-local@latest clay.com --profile prospecting --signal evaluating
 ```
 
-[Watch mode](docs/guide.md#monitor-a-search) remembers the first results locally. Later checks show new employers and changes to their strongest matching job. Use `--once` for one incremental check.
+**Who’s explicitly asking for an SEO provider?**
 
-### Read the evidence
+```sh
+npx -y hireme-local@latest --profile seo --signal seeking
+```
 
-HireMe looks through the posting for a decision about the work you sell. When it finds one, you see that quote first, the task that matched your offer, and a link to the original job. The suggested opportunity and possible buyer are hypotheses.
+An empty shortlist is possible. [LangChain’s Web Lead posting](https://jobs.ashbyhq.com/langchain/960828f4-45ed-4925-97ad-28384c4311cc) says “working in close partnership with our SEO agency and content team.” That’s an `existing` relationship, not a request for a new agency.
 
-| Signal | What the posting says |
+**What if my homepage doesn’t explain what I sell?**
+
+```sh
+npx -y hireme-local@latest --offer "time tracking and invoicing" --limit 5
+```
+
+[Five worked examples](https://github.com/ethan-ab/hireme/blob/main/examples/use-cases.md) cover Munch, Firecrawl, DeepL, Intercom and Playwright, including false positives and missed matches.
+
+<details>
+<summary><strong>All signals and what they mean</strong></summary>
+
+| Signal | Evidence in the posting |
 | --- | --- |
-| 🟢 `seeking` | The company wants a provider or is inviting proposals. |
-| 🟠 `evaluating` | A team is comparing tools or deciding which providers to keep or replace. |
-| 🟠 `build_vs_buy` | The team is weighing building a solution against adopting one. A purchase is unconfirmed. |
-| 🟠 `cost_review` | Someone is responsible for monitoring or reducing relevant vendor costs. |
-| 🟢 `existing` | The team works with outside help. A new contract is uncertain. |
-| 🟡 `internal` | Someone will do the work in-house. |
-| ⚪ `unclear` | The relationship needs a closer look. |
-| 🔴 `competitor` | The employer appears to serve its own clients. HireMe lists it separately. |
+| `seeking` | The company explicitly wants a provider or invites proposals. |
+| `evaluating` | A team is comparing tools or deciding what to keep or replace. |
+| `build_vs_buy` | A team is weighing an internal build against an existing solution. |
+| `cost_review` | Someone will monitor or reduce vendor costs. |
+| `existing` | An outside provider is already involved. |
+| `internal` | The work is assigned to an employee. |
+| `unclear` | The relationship needs a closer look. |
 
-Automatic website searches check for both build decisions and outside providers. Saved templates marked `[signals]` support the same filters. Check the original posting before assuming a budget or a buying decision.
+Likely competitors are listed separately. A job description can show who owns a task without proving budget, purchasing authority or a deal. Check the original quote before acting.
+
+</details>
 
 ## AI agents
 
-Install the [HireMe skill](skills/hireme/SKILL.md) in the project where your agent works.
+Give this to an agent with shell access:
 
-```sh
-hireme skill codex    # Codex
-hireme skill claude   # Claude Code
-```
+> Run `npx -y hireme-local@latest hubspot.com --signal evaluating --json`. For each match, quote the decision, link to the job and suggest one sample to show the team. If no one is evaluating tools, say so. Flag any gaps in coverage. Don’t contact anyone.
 
-> Use HireMe to find companies asking for an SEO agency. Quote each request and link to the job. If nobody is asking, say so.
-
-Any agent with shell access can also use [JSON output](docs/guide.md#automate-a-report) directly.
-
-```sh
-hireme --profile seo --signal seeking --json
-```
+For repeat use, [install the CLI](#install-the-cli) and run `hireme skill codex` or `hireme skill claude` in your project. [Read the skill](skills/hireme/SKILL.md) · [JSON output](docs/guide.md#automate-a-report).
 
 ## How it works
 
-1. **Identify the work.** HireMe builds a search from the website's title, description and headings. You can also supply a short description or explicitly choose a saved template.
-2. **Find the evidence.** It checks public Ashby and Greenhouse boards, [YubHub](https://yubhub.co) and [Himalayas](https://himalayas.app). Use `--source boards` to skip keyword discovery.
-3. **Review the shortlist.** Local rules group jobs by employer and surface the original wording, a sample to prepare and a question to ask. [Local AI](docs/guide.md#check-the-context-with-local-ai) is optional. HireMe sends no outreach.
+1. HireMe reads the title, headings and description of one public page. Use `--offer` to supply the work yourself. English works best.
+2. It searches public Ashby and Greenhouse boards and sends short search phrases to [YubHub](https://yubhub.co) and [Himalayas](https://himalayas.app). Use `--source boards` to skip keyword discovery.
+3. Local rules group jobs by employer and surface the relevant quotes. Suggested buyers, samples and questions are hypotheses. [Local AI](docs/guide.md#check-the-context-with-local-ai) is optional. HireMe never sends outreach.
+
+## Install the CLI
+
+<details>
+<summary><strong>Global install, CSV export and watch mode</strong></summary>
+
+The npm package is [`hireme-local`](https://www.npmjs.com/package/hireme-local). The executable is `hireme`. The npm package named `hireme` is unrelated.
+
+```sh
+npm install --global hireme-local
+hireme profiles
+hireme --profile seo --signal seeking --signal existing --csv leads.csv
+hireme watch --profile bookkeeping --interval 360
+```
+
+[Watch mode](docs/guide.md#monitor-a-search) saves a local baseline, then shows new employers and changes to their strongest match. Press Ctrl+C to stop, or use `--once` for one incremental check.
+
+</details>
+
+<details>
+<summary><strong>Run from a source checkout</strong></summary>
+
+From the repository root:
+
+```sh
+npm ci
+npm run demo -- --signal seeking
+```
+
+Use `node bin/hireme.js` in place of `npx -y hireme-local@latest` in the examples above.
+
+</details>
 
 ## Contributing
 
-Caught a misleading match? Share a fictional sentence and the label you expected. To add a service, start with the [video editing profile](profiles/video-editing.json) and a test. HireMe discovers new profiles automatically.
+Found a misleading match? Share a fictional sentence and the label you expected. To add a service, start with the [video editing profile](profiles/video-editing.json) and a test. HireMe discovers new profiles automatically.
 
-[Contribution guide](CONTRIBUTING.md) · [Full CLI guide](docs/guide.md) · [MIT license](LICENSE)
+[Contributing](CONTRIBUTING.md) · [Full guide](docs/guide.md) · [MIT license](LICENSE)
