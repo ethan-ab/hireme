@@ -7,6 +7,7 @@ export type Profile = {
   detectedSignals?: string[]
   focusTerms?: string[]
   focus?: string[]
+  prefer?: string[]
   product: string
   task: string
   criteria?: string
@@ -34,7 +35,7 @@ export async function readJson(path: string | URL) {
 export function validateProfile(p: Profile): Profile {
   const valid = (s: unknown) => typeof s === 'string' && normalize(s).length > 0
   if (!p || ![p.product, p.task, p.sample || p.nextStep].every(valid) ||
-      ![p.direct, p.related, p.reviewIfPresent, p.signals ?? [], p.queries ?? [], p.tools ?? [], p.promotionSignals ?? [], p.promotionActions ?? [], p.serviceTerms ?? [], p.intentTerms ?? [], p.focusTerms ?? [], p.focus ?? []].every(a => Array.isArray(a) && a.every(valid)) ||
+      ![p.direct, p.related, p.reviewIfPresent, p.signals ?? [], p.queries ?? [], p.tools ?? [], p.promotionSignals ?? [], p.promotionActions ?? [], p.serviceTerms ?? [], p.intentTerms ?? [], p.focusTerms ?? [], p.focus ?? [], p.prefer ?? []].every(a => Array.isArray(a) && a.every(valid)) ||
       !p.direct.length || ![p.buyer, p.question, p.criteria].every(s => s === undefined || valid(s)) ||
       (p.variants !== undefined && (!Array.isArray(p.variants) ||
         !p.variants.every(v => v && valid(v.when) && valid(v.sample) && (v.question === undefined || valid(v.question)))))) {

@@ -12,11 +12,12 @@ Check the returned task and detected signals. If the site is blocked or broad, s
 ```sh
 hireme --profile seo --limit 10 --json
 hireme alpic.ai --signal build_vs_buy --json
+hireme use-munch.com --signal evaluating --signal cost_review --json
 hireme --profile seo --signal seeking --signal existing --json
 hireme watch --profile seo --once --json
 ```
 
-- Use `--signal build_vs_buy` for build or adopt decisions. Automatically extracted terms and templates with `commercial: true` support provider filters such as `--signal seeking` for explicit supplier searches.
+- Use `--signal build_vs_buy` for build or adopt decisions, `--signal evaluating` for tool comparisons and `--signal cost_review` for spending reviews. None confirms a purchase. Automatically extracted terms and templates with `commercial: true` support provider filters such as `--signal seeking` for explicit supplier searches.
 - Use `watch --once` for one incremental check from the same directory. It records displayed matches there. The first run establishes the baseline. A continuous watch runs until stopped.
 - Only use public keywords in `--query`. They go to external job discovery services. `--source boards` skips keyword discovery. Local AI is optional and requires separate setup.
 - Exit 2 returns usable JSON with incomplete coverage. Inspect board errors, market search errors and AI failures. Disclose gaps. Exit 1 means the run failed. A demo marked `fictional` is only for testing.

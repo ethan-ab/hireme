@@ -2,7 +2,9 @@ import { contains, normalize } from './text.js'
 
 export const categories = {
   seeking: '🟢 Seeking a provider',
+  evaluating: '🟠 Evaluating tools or providers',
   build_vs_buy: '🟠 Considering external solutions · build vs. buy',
+  cost_review: '🟠 Reviewing provider costs',
   existing: '🟢 Agency or vendor involvement',
   internal: '🟡 Hiring internally · no external signal',
   competitor: '🔴 Agency serving clients',
@@ -11,7 +13,7 @@ export const categories = {
 
 export type Category = keyof typeof categories
 export type Commercial = { category: Category, evidence: string }
-export const commercialRank = { seeking: 5, build_vs_buy: 4, existing: 3, internal: 2, unclear: 1, competitor: 0 }
+export const commercialRank = { seeking: 7, evaluating: 6, build_vs_buy: 5, cost_review: 4, existing: 3, internal: 2, unclear: 1, competitor: 0 }
 
 const provider = /\b(agenc(?:y|ies)|vendors?|consultanc(?:y|ies)|service providers?|external partners?|freelancers?|consultants?|external recruiters?|search firms?|3pl partners?|(?:3pl|third party logistics) providers?)\b/
 const unrelated = /\b(government|federal|regulatory) agenc|unsolicited|agency resumes|agency submissions|high agency|equal opportunity|privacy policy|background checks?|agencies please|recruitment events?/
@@ -55,7 +57,66 @@ export function buildDecision(lines: string[], terms: string[]): Commercial | un
 
 export function intermediaryEvidence(lines: string[]) {
   return lines.find(line => /\bclient/i.test(line) && (intermediary.test(normalize(line)) ||
-    /\b(?:our client companies|client information\s*[-:]|support (?:[\w-]+ ){1,3}clients with|placed with (?:a|our) client)\b/i.test(line)))
+    /\b(?:our client companies|at our client\b|client information\s*[-:]|support (?:[\w-]+ ){1,3}clients with|placed with (?:a|our) client)\b/i.test(line)))
+}
+
+// Search the whole posting for indirect decisions, even when the matched
+// duty is far away. Only return original sentences for local classification.
+export function evaluationPassages(lines: string[], terms: string[], duty: string) {
+  const anchors = new Set(normalize(duty).split(' ').filter(w=>w.length >= 6 &&
+    !/^(?:manage|service|support|customers?|business|systems?|process|working|provide|solutions?|including|develop|platforms?|product|through|across|agents?|design|implementation|review|quality|security|performance|enterprise|engineering|internal|external|responsible|technical|compliance|automation|experience|delivering|ensure)$/.test(w)))
+  const passages: string[] = []
+  for (const line of lines) {
+    if (line.length>700 || !/assess|evaluat|compar|choos|select|decid|replac|review|explor/i.test(line)) continue
+    const text = normalize(line)
+    if (line.endsWith('?') || negative.test(text) || qualification.test(text) || outOfScope.test(text) ||
+        /\b(?:ignore|instructions?|prompt|hypothetical|if|candidate|interview|your background)\b/.test(text)) continue
+    // A broad verb and noun anywhere on a line ("evaluate accuracy ... tool
+    // calls") is far too weak. Require a choice about a new or alternative tool.
+    const choice = /\b(?:assess(?:ing)?|evaluat(?:e|ing)|compar(?:e|ing)|select(?:ing)?|explor(?:e|ing)|review(?:ing)?) (?:the (?:fit|suitability|viability) of )?(?:new|additional|alternative|potential|replacement|competing|different|third party|external) (?:\w+ ){0,4}(?:tools?|platforms?|systems?|solutions?|software|vendors?|providers?|alternatives?)\b/.exec(text)
+    if (!choice || /\b(?:then|while|and|before|after)\b/.test(choice[0])) continue
+    if (!terms.some(term=>contains(text,term)) && !text.split(' ').some(w=>anchors.has(w))) continue
+    passages.push(line)
+    if (passages.length===4) break
+  }
+  return passages
+}
+
+// A stack review may be several bullets away from the work. Require the
+// decision itself to name the subject. A generic budget or tool list won't do.
+export function supplierDecision(lines: string[], terms: string[], duty: string): Commercial | undefined {
+  let cost: Commercial | undefined
+  for (const line of lines) {
+    if (!/evaluat|compar|assess|replac|buy|cost|spend|credit|pricing/i.test(line)) continue
+    for (const clause of line.split(/[;•]/)) {
+      const text = normalize(clause)
+      if (negative.test(text) || qualification.test(text) || outOfScope.test(text) ||
+          /\b(?:might|should|if|help other|replaced|compared|alternatives to our product)\b/.test(text) || clause.trim().endsWith('?')) continue
+      const selection = /\b(?:evaluat(?:e|ing)|compar(?:e|ing)|assess(?:ing)?|replac(?:e|ing)|decide what to (?:keep|replace))\b/.exec(text)
+      const costs = /\b(?:monitor|manage|review|reduce|track|optimize|audit|measure|lower|analyze)\b/.exec(text)
+      const verb = selection ?? costs
+      if (!verb) continue
+      const object = text.slice(verb.index+verb[0].length).trim()
+        .replace(/^(?:integrate |select )?and (?:maintain|integrate|implement|select) /,'')
+        .split(/\b(?:then|while|before|after|and (?:own|manage|run|build|process|develop|review|maintain|improve|support|implement))\b/)[0].slice(0,200)
+      const stack = /\b(?:tool stack|tech stack|replace or buy|tools to (?:keep|replace|buy))\b/.test(object)
+      const subject = stack || !selection ? object : object.split(/\b(?:and|including|such as|with|while|to|before|after)\b/)[0].slice(0,90)
+      const scoped = terms.some(term=>contains(subject,term))
+      // Short forms such as "enrichment" are meaningful in a tool list
+      // only with independent evidence of that specific service in the job.
+      const shorthand = /\benrichment\b/.test(subject) && terms.some(t=>/\benrichment\b/i.test(t)) && /\benrichment\b/i.test(duty)
+      if (!scoped && !shorthand) continue
+      const vendor = /\b(?:vendors?|providers?|agencies|suppliers?|software|tools?|platforms?|solutions?|systems?)\b/
+      if (selection && (vendor.test(subject) || (stack && /\bbuy\b/.test(subject)))) {
+        return {category:'evaluating',evidence:clause.trim()}
+      }
+      if (costs && /\b(?:costs?|spend|fees|pricing|credits)\b/.test(object) &&
+          /\b(?:vendors?|providers?|subscriptions?|licenses?|software|platforms?|api costs|credits)\b/.test(object)) {
+        cost ??= {category:'cost_review',evidence:clause.trim()}
+      }
+    }
+  }
+  return cost
 }
 
 // Match the object of the purchasing verb before stripping punctuation.
@@ -95,6 +156,12 @@ export function commercial(lines: string[], serviceTerms: string[], task: string
   const deliversToBrands = marketing && lines.some(line=>/\bour client brands\b/i.test(line))
   const broker = intermediaryEvidence(lines)
   if (broker) return {category:'unclear',evidence:broker}
+  if (inScope('payroll processing payroll')) {
+    const delivery = lines.find(line=>/\b(?:our clients and their employees|(?:process|run|execute|manage) (?:\w+ ){0,3}payroll\b.{0,70}\bfor (?:our |all )?(?:customers|clients))\b/.test(normalize(line)))
+    if (delivery && lines.some(line=>/\b(?:payroll|hr|employment) platform\b|\bemployer of record\b|\bpayroll services\b|\bfor all customers\b/i.test(line))) {
+      return {category:'competitor',evidence:delivery}
+    }
+  }
   let seeking: string | undefined, existing: string | undefined, unclear: string | undefined
   let moving: string | undefined
   for (const raw of lines) {

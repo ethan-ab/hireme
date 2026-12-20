@@ -23,6 +23,8 @@ export async function demo() {
 
 const labels: Record<Category, [string,number]> = {
   seeking: ['Seeking a provider',92],
+  evaluating: ['Evaluating providers',93],
+  cost_review: ['Reviewing costs',93],
   build_vs_buy: ['Build vs. buy',93],
   existing: ['Uses an agency',96],
   internal: ['Hiring internally',93],
