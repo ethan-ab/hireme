@@ -1,0 +1,30 @@
+{
+  "product": "Marketer Coffee",
+  "serviceTerms": ["SEO", "search engine optimization", "search engine optimisation", "organic search", "technical SEO"],
+  "task": "Audit and improve technical SEO for SaaS, B2B and ecommerce sites, including crawlability, indexing and migrations.",
+  "criteria": "Look for explicit work on the employer's website such as search engine crawling, indexation, site architecture, page performance, structured data or SEO migration. Exclude editorial work alone, ads, sales, qualifications and managing a portfolio of agency clients.",
+  "queries": ["technical SEO", "SEO manager", "SEO specialist", "organic growth", "web strategy"],
+  "signals": ["technical SEO", "SEO agency", "SEO migration", "SEO services", "ecommerce SEO", "SEO consultants", "JavaScript SEO"],
+  "direct": [
+    "own technical SEO", "lead technical SEO", "manage technical SEO", "drive technical SEO",
+    "conduct technical SEO audits", "perform technical SEO audits", "run technical SEO audits",
+    "conduct SEO audits", "perform SEO audits", "implement technical SEO", "improve technical SEO",
+    "identify technical SEO issues", "resolve technical SEO issues", "fix technical SEO issues",
+    "improve crawlability", "optimize crawlability", "improve indexation", "implement schema markup",
+    "optimize core web vitals", "improve core web vitals", "manage SEO migrations"
+  ],
+  "related": ["technical SEO", "SEO audits", "crawlability", "indexability", "indexation", "hreflang", "schema markup", "canonical tags", "crawl budget", "SEO migration", "SEO migrations", "core web vitals", "structured data for SEO"],
+  "promotionActions": ["lead", "implement", "optimize", "optimise", "recommend", "monitor", "manage", "audit", "partner", "maintain", "drive", "execute", "improve", "identify", "own", "diagnose", "fix", "collaborate", "oversee", "ensure", "build", "resolve", "conduct", "perform"],
+  "reviewIfPresent": ["for clients", "client websites", "client sites", "our clients", "portfolio of clients", "strong understanding", "familiarity with", "knowledge of", "experience managing", "experience leading", "expertise in", "understanding of"],
+  "tools": ["Google Search Console", "Screaming Frog", "Ahrefs", "Semrush", "Sitebulb", "Botify"],
+  "buyer": "Head of Organic Growth, SEO lead or VP Marketing",
+  "sample": "Review three public URLs from one important page template, show one reproducible technical finding and propose a fix with a verification step.",
+  "question": "Which site section is most important for organic growth, and who implements fixes?",
+  "variants": [
+    {"when": "migration", "sample": "Prepare a five-URL redirect and canonical checklist for the migration.", "question": "What is changing and when is the cutover?"},
+    {"when": "hreflang", "sample": "Check reciprocal hreflang links and canonicals across three localized versions of one page.", "question": "Which language and country pairs matter most?"},
+    {"when": "crawlability", "sample": "Map the internal links and indexing directives for three representative pages.", "question": "Which page types should search engines discover?"},
+    {"when": "Core Web Vitals", "sample": "Compare mobile performance on three public pages and propose a test for the slowest template.", "question": "Which template affects the most organic conversions?"},
+    {"when": "schema markup", "sample": "Compare the structured data on three public pages against their visible content."}
+  ]
+}

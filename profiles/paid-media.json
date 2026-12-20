@@ -1,0 +1,15 @@
+{
+  "product": "Paid media",
+  "task": "Manage paid search and social campaigns to improve conversion performance.",
+  "serviceTerms": ["paid media", "paid search", "paid social", "performance marketing", "PPC", "Google Ads", "paid user acquisition"],
+  "queries": ["paid media", "paid search", "PPC specialist", "performance marketing manager"],
+  "direct": ["manage paid media", "manage paid search", "manage paid social", "manage PPC", "manage Google Ads", "optimize paid media", "run paid media", "own paid media", "own paid search", "optimize paid search", "optimize PPC campaigns", "execute paid media", "execute paid search", "execute paid social", "manage and optimize paid", "oversee paid media", "lead paid media"],
+  "related": ["paid media", "paid search", "paid social", "Google Ads", "Meta Ads", "PPC campaigns"],
+  "reviewIfPresent": ["organic only", "experience managing", "agency experience", "knowledge of", "client accounts", "portfolio of clients"],
+  "buyer": "Head of performance marketing",
+  "sample": "Compare the promise in a public ad with its landing page and propose a test for one mismatch.",
+  "question": "Which campaign and conversion action matter most?",
+  "signals": ["paid media agency", "ppc agency", "paid search agency", "paid advertising", "paid media", "paid social", "paid search", "PPC", "Google Ads", "Facebook Ads", "performance marketing agency", "advertising agency", "ad spend"],
+  "focusTerms": ["Google Ads", "Facebook Ads", "landing pages", "paid social", "ecommerce"],
+  "criteria": "Require responsibility for paid campaigns or their providers. Exclude organic marketing and prior experience alone."
+}

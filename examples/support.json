@@ -1,0 +1,24 @@
+{
+  "product": "Intercom",
+  "promotionSignals": ["customer inquiries", "customer requests", "customer questions", "customer queries", "customer support tickets", "live chat customer support"],
+  "promotionActions": ["answer", "resolve", "triage", "respond", "handle", "deliver live chat", "provide support"],
+  "criteria": "Requires routine written customer support or ticket triage. Escalations to management, specialist incident investigation and voice-only work are outside scope.",
+  "tools": ["Intercom", "Zendesk", "Freshdesk", "Help Scout", "Gorgias", "Salesforce"],
+  "task": "Answer common customer questions from help articles and hand complex requests to a human.",
+  "queries": ["customer support specialist", "customer service representative", "support agent", "customer experience associate"],
+  "direct": [
+    "respond to customer inquiries", "respond to customer enquiries", "answer customer questions",
+    "handle customer inquiries", "resolve customer inquiries", "answer support tickets",
+    "respond to support tickets", "triage incoming tickets", "triage support requests",
+    "handle incoming support requests", "respond to customer queries", "manage support tickets"
+  ],
+  "related": ["support tickets", "customer inquiries", "ticket triage", "customer queries", "knowledge base"],
+  "reviewIfPresent": ["escalated", "escalations", "executive escalations", "phone only", "in person", "internal IT", "employee requests", "over the phone", "medical advice", "experience responding", "incident management"],
+  "buyer": "Head of Customer Support",
+  "sample": "Use a public help article to draft two sourced answers and one handoff for a question the article cannot resolve.",
+  "question": "Which recurring issue takes the most agent time?",
+  "variants": [
+    {"when": "chat", "sample": "Show a chat transcript that resolves a documented issue and escalates an account-specific request to a human."},
+    {"when": "email", "sample": "Draft two replies from the public help center and mark what a human agent must verify."}
+  ]
+}

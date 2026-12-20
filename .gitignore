@@ -1,0 +1,11 @@
+/mine.json
+/targets.json
+/results.json
+/*.csv
+/*.tgz
+/release/
+/node_modules/
+/ai/node_modules/
+/dist/
+/.hireme/
+.env*

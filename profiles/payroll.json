@@ -1,0 +1,14 @@
+{
+  "product": "Payroll",
+  "task": "Process payroll, validate pay runs and coordinate payments across countries.",
+  "signals": ["global payroll", "payroll platform", "payroll software", "payroll services", "international payroll", "employer of record"],
+  "focusTerms": ["global payroll", "multi country", "contractors", "HRIS", "compliance"],
+  "queries": ["payroll specialist", "payroll administrator", "global payroll", "payroll manager"],
+  "serviceTerms": ["payroll", "payroll processing", "employer of record"],
+  "direct": ["process payroll", "process biweekly payroll", "run payroll", "manage global payroll", "manage payroll", "process monthly payroll", "administer payroll", "reconcile payroll", "validate payroll", "oversee payroll processing"],
+  "related": ["payroll processing", "payroll cycles", "payroll reconciliation", "pay runs"],
+  "reviewIfPresent": ["sales of payroll", "experience processing", "client payroll", "payroll sales"],
+  "buyer": "Payroll lead or head of people operations",
+  "sample": "Use fictional records to demonstrate pay-run reconciliation and exception handling.",
+  "question": "Which country and pay cycle produce the most manual exceptions?"
+}

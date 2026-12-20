@@ -1,0 +1,15 @@
+{
+  "product": "Video editing",
+  "task": "Edit raw video into finished ads, social clips and short campaign videos.",
+  "signals": ["video editing agency", "video editing services", "video editing subscription", "video post production", "video editing studio"],
+  "focusTerms": ["short form", "YouTube", "TikTok", "motion graphics", "paid social", "podcasts"],
+  "queries": ["video editor", "short form editor", "video producer", "social video editor"],
+  "serviceTerms": ["video editing", "video production", "post production"],
+  "direct": ["edit raw footage", "edit video content", "edit short form videos", "produce video ads", "edit social videos", "edit videos for", "turn raw footage into", "repurpose long form videos"],
+  "related": ["video editing", "video post production", "short form video", "video cutdowns"],
+  "reviewIfPresent": ["experience editing", "video editing skills", "our clients", "client projects", "basic knowledge"],
+  "criteria": "Require hands-on video editing, producing cutdowns or coordinating external editors. Exclude still graphics, equipment operation and qualifications alone.",
+  "buyer": "Creative production lead",
+  "sample": "Sketch a 15-second cutdown from an approved campaign video, with a hook, captions and end card.",
+  "question": "Which channel and target length need the most variants?"
+}

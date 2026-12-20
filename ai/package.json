@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "engines": { "node": ">=22" },
+  "overrides": { "cmake-js": { "tar": "8.1.10" } },
+  "dependencies": {
+    "node-llama-cpp": "3.22.4"
+  }
+}

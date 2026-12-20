@@ -1,0 +1,15 @@
+{
+  "product": "Creative production",
+  "task": "Produce recurring branded visual assets for digital marketing campaigns.",
+  "serviceTerms": ["graphic design", "design services", "creative production", "creative agency", "creative assets", "design agency"],
+  "queries": ["graphic designer", "marketing designer", "brand designer", "creative production"],
+  "direct": ["create marketing materials", "design marketing materials", "create visual assets", "design visual assets", "design marketing assets", "create marketing assets", "produce creative assets", "create social media graphics", "design social media graphics", "design digital assets", "create digital assets", "create branded content", "create graphics for", "produce marketing materials"],
+  "related": ["visual assets", "creative assets", "graphic design", "marketing collateral", "marketing assets", "social media graphics", "digital assets"],
+  "reviewIfPresent": ["product design only", "previous experience", "motion design experience", "portfolio demonstrating", "UI UX", "experience creating", "knowledge of"],
+  "buyer": "Creative director or marketing lead",
+  "sample": "Adapt one public campaign visual into a paid-social ad and an email banner.",
+  "question": "Which campaign needs more asset variants?",
+  "signals": ["graphic design", "design subscription", "creative services", "design on demand", "unlimited design", "creative production agency", "creative agency"],
+  "focusTerms": ["email", "social media", "video", "motion graphics", "brand assets"],
+  "criteria": "Require production of campaign visuals or creative variants. Exclude product UI, partner enablement and handoff alone."
+}

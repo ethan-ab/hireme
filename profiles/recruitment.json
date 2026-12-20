@@ -1,0 +1,15 @@
+{
+  "product": "Recruitment",
+  "task": "Source and screen candidates for hard-to-fill finance, technology and professional roles.",
+  "serviceTerms": ["recruiting", "staffing", "talent acquisition", "recruitment", "executive search", "sourcing candidates", "recruiters", "external recruiters", "search firm"],
+  "queries": ["technical recruiter", "talent acquisition specialist", "finance recruiter", "recruiting lead"],
+  "direct": ["source and screen", "source qualified candidates", "source candidates", "source and recruit", "build candidate pipelines", "build talent pipelines", "develop talent pipelines", "source passive candidates", "source top talent", "source and engage", "source and assess", "screen candidates", "source technical talent", "source top candidates", "source and attract candidates"],
+  "related": ["candidate sourcing", "talent sourcing", "sourcing candidates", "recruitment agencies", "staffing agencies", "external recruiters", "recruiting agencies", "talent pipelines"],
+  "reviewIfPresent": ["agency experience", "recruiting experience", "previous experience", "experience sourcing", "client accounts", "our clients"],
+  "buyer": "Head of talent acquisition",
+  "sample": "Draft an anonymized role scorecard and target-company map for one public vacancy.",
+  "question": "Which roles would you consider opening to an external search partner?",
+  "signals": ["staffing agency", "recruitment agency", "recruiting agency", "staffing solutions", "talent solutions", "executive search", "contact a recruiter", "staffing recruitment", "recruitment services"],
+  "focusTerms": ["finance", "technology", "legal", "accounting", "executive search"],
+  "criteria": "Require sourcing or screening candidates for professional roles, or engaging recruiters for those searches. Exclude venue sourcing, event staff, HR administration and qualifications."
+}

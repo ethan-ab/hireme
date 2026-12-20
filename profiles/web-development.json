@@ -1,0 +1,14 @@
+{
+  "product": "Web development",
+  "task": "Build and maintain marketing websites, landing pages and CMS templates.",
+  "signals": ["website builder", "web development agency", "web design agency", "visual CMS", "web platform for", "build websites", "no code website", "website development services", "website design services"],
+  "focusTerms": ["CMS", "landing pages", "visual design", "hosting", "website optimization", "A/B testing"],
+  "queries": ["web designer", "web developer", "website manager", "marketing web developer"],
+  "serviceTerms": ["web design", "web development", "website design", "website development", "website redesign"],
+  "direct": ["build websites", "build landing pages", "maintain our website", "manage our website", "manage the company website", "build and maintain websites", "design and develop websites", "create landing pages", "develop landing pages", "maintain the marketing website", "build CMS templates"],
+  "related": ["website redesign", "website development", "website maintenance", "CMS templates", "marketing website"],
+  "reviewIfPresent": ["backend only", "internal tools only", "experience building", "client websites"],
+  "buyer": "Web lead or head of growth",
+  "sample": "Sketch one reusable landing page template using content from a public campaign.",
+  "question": "Which page changes currently require developer support?"
+}

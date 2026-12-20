@@ -1,0 +1,15 @@
+{
+  "product": "Bookkeeping",
+  "task": "Handle recurring bookkeeping, reconcile bank statements and deliver monthly books for small businesses.",
+  "serviceTerms": ["bookkeeping", "bookkeeper", "accounting firm", "accounting services", "outsourced accounting"],
+  "queries": ["bookkeeper", "accounting assistant", "staff accountant", "accounting specialist"],
+  "direct": ["reconcile bank accounts", "reconcile bank statements", "reconcile bank and credit card", "perform bank reconciliations", "prepare bank reconciliations", "perform monthly bank reconciliations", "manage day to day bookkeeping", "maintain accurate financial records", "manage bookkeeping", "record daily transactions", "categorize transactions", "reconcile accounts", "reconcile monthly bank"],
+  "related": ["monthly bookkeeping", "bank reconciliations", "bookkeeping", "credit card reconciliations", "reconciliation of bank"],
+  "reviewIfPresent": ["tax advisory", "audit experience", "consolidated financial statements", "experience performing", "experience using", "fund accounting", "public accounting experience"],
+  "buyer": "Small business owner or finance lead",
+  "sample": "Walk through a month-end reconciliation with synthetic transactions and a sample exceptions report.",
+  "question": "What is the monthly volume and which accounting system do you use?",
+  "signals": ["bookkeeping", "dedicated bookkeeper", "monthly books", "online bookkeeper", "outsourced accounting"],
+  "focusTerms": ["QuickBooks", "Xero", "monthly close", "payroll"],
+  "criteria": "Require recurring bookkeeping or reconciliation responsibilities for the employer. Exclude tax-only work and providing bookkeeping to clients."
+}

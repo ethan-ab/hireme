@@ -1,0 +1,14 @@
+{
+  "product": "Ecommerce fulfillment",
+  "task": "Store inventory, pick and pack online orders and coordinate shipping to customers.",
+  "signals": ["ecommerce fulfillment", "ecommerce fulfilment", "order fulfillment services", "fulfillment solution", "third party logistics", "3PL services", "fulfillment network"],
+  "focusTerms": ["Shopify", "returns", "international shipping", "DTC", "inventory management"],
+  "queries": ["fulfillment manager", "ecommerce operations", "warehouse operations", "logistics coordinator"],
+  "serviceTerms": ["fulfillment", "fulfilment", "warehousing", "third party logistics", "3PL", "logistics"],
+  "direct": ["manage order fulfillment", "oversee order fulfillment", "pick and pack orders", "fulfill customer orders", "pack and ship orders", "manage fulfillment operations", "coordinate order fulfillment", "manage 3PL", "oversee fulfillment operations"],
+  "related": ["order fulfillment", "warehouse operations", "3PL partners", "fulfillment operations"],
+  "reviewIfPresent": ["software fulfillment", "digital goods", "client fulfillment", "experience managing"],
+  "buyer": "Head of operations or logistics",
+  "sample": "Map the steps and cutoff times for shipping a sample order to three regions.",
+  "question": "Which warehouses, order volumes and delivery windows should the example cover?"
+}

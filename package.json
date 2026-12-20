@@ -1,0 +1,49 @@
+{
+  "name": "hireme-local",
+  "version": "0.1.0",
+  "description": "Find companies hiring for work you sell, with evidence from public job postings.",
+  "keywords": ["lead-generation", "job-postings", "sales-intelligence", "cli", "local-first"],
+  "files": [
+    "bin/hireme.js",
+    "dist/*.js",
+    "profiles/*.json",
+    "boards.json",
+    "ai/local.mjs",
+    "ai/setup.mjs",
+    "ai/package.json",
+    "ai/package-lock.json",
+    "skills/hireme/SKILL.md",
+    "skills/hireme/agents/openai.yaml",
+    "docs/*.md",
+    "docs/demo.gif",
+    "docs/demo.png",
+    "docs/hireme.svg",
+    "CONTRIBUTING.md"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bin": {
+    "hireme": "./bin/hireme.js"
+  },
+  "scripts": {
+    "setup:ai": "npm ci --prefix ai --ignore-scripts --no-audit --no-fund && node ai/setup.mjs",
+    "build": "tsc",
+    "prepare": "npm run build",
+    "hireme": "node bin/hireme.js",
+    "demo": "node bin/hireme.js demo",
+    "check:package": "node scripts/check-package.mjs",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "entities": "^6.0.1",
+    "htmlparser2": "^10.1.0",
+    "ipaddr.js": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "queries": ["web scraping", "web crawler", "data acquisition", "data engineer"],
+  "product": "Web extraction",
+  "focusTerms": ["Scrapy", "Python", "pricing data", "product data", "AI agents", "LLM", "RAG", "markdown", "JavaScript"],
+  "promotionSignals": ["web scraping", "web crawlers", "web crawling", "web scraper", "web data collection"],
+  "criteria": "Requires gathering structured data from websites, running crawlers, or developing scraping tools. Exclude general data engineering, training history and bot prevention.",
+  "tools": ["Firecrawl", "Scrapy", "BeautifulSoup", "Selenium", "Playwright", "Apify"],
+  "task": "Extract structured records from public web pages.",
+  "signals": ["web scraping", "web data extraction", "scrape websites", "scrape the web", "web crawler", "web scraping api", "web crawling", "turn websites into"],
+  "direct": ["build web scrapers", "develop web scrapers", "build crawlers", "scrape websites", "scrape public", "extract data from websites", "collect data from websites", "build web crawlers", "build and maintain scrapers", "maintain web scrapers", "build scraping pipelines", "own the crawling systems", "operate web crawlers"],
+  "related": ["web scraping", "web crawling", "web crawlers", "web scraper", "web data collection"],
+  "reviewIfPresent": ["prevent scraping", "bot detection", "anti scraping", "block crawlers"],
+  "buyer": "Head of Data Engineering",
+  "sample": "Extract five records from an agreed public page into JSON with source URLs and missing fields marked.",
+  "question": "Which public page and fields represent the workflow?"
+}

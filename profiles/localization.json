@@ -1,0 +1,22 @@
+{
+  "queries": ["localization", "translator", "regional marketing", "content localization"],
+  "product": "Translation",
+  "focusTerms": ["mobile apps", "product localization", "website localization", "multilingual", "machine translation", "glossaries", "documents", "translation memory"],
+  "promotionSignals": ["translate", "multilingual content", "translated", "translation workflows", "transcreation"],
+  "criteria": "Requires translating written material or adapting specific copy for another language. Regional business strategy, events, and adapting business processes are insufficient.",
+  "tools": ["DeepL", "Smartling", "Lokalise", "Phrase TMS", "Crowdin", "Google Translate"],
+  "task": "Localize product or marketing content for a new language.",
+  "signals": ["translation api", "translate text", "ai translation", "website translation", "translation management", "localization platform", "localize your", "translate your", "machine translation"],
+  "direct": ["localize our", "localize content", "localize marketing", "translate our website", "translate our documentation", "translate our help center", "translate product documentation", "translate marketing materials", "translate content into", "translate and localize", "localize campaigns", "localise content", "localise our", "localize global campaigns", "adapt and localize"],
+  "related": ["localization", "localisation", "translation workflows", "transcreation", "multilingual content"],
+  "reviewIfPresent": ["localize our approach", "localise our approach", "into insights", "into strategy", "into action", "into business", "into technical", "into a narrative", "into requirements", "into compelling", "into clear", "translate our vision", "translate our strategy", "localize global enablement programs", "localize global programs", "localize global marketing strategies", "experienced localization project manager"],
+  "buyer": "Localization lead or regional marketing lead",
+  "sample": "Localize one public help article and flag three terms for review by a native speaker.",
+  "question": "Which page and target locale should the sample cover?",
+  "variants": [
+    {"when": "translate and localize", "sample": "Adapt a short public text for the target language and explain the terminology choices."},
+    {"when": "localize content into", "sample": "Translate a short public excerpt and highlight wording that needs regional review."},
+    {"when": "campaigns", "sample": "Adapt a public campaign headline and call to action for the target region. Explain two wording choices.", "question": "Which campaign best represents your brand voice?"},
+    {"when": "enablement", "sample": "Adapt one public sales training excerpt and its examples for a regional team.", "question": "Which region and training module should the example cover?"}
+  ]
+}

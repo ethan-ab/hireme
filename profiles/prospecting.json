@@ -1,0 +1,24 @@
+{
+  "product": "B2B prospecting",
+  "focusTerms": ["Salesforce", "HubSpot", "Clay", "waterfall enrichment", "mobile numbers", "email verification", "intent data", "CRM"],
+  "promotionSignals": ["contacts", "decision makers", "contact lists", "new leads", "prospects", "target buyers"],
+  "criteria": "Requires finding people, contacts or decision makers for new business. Exclude procurement, job recruiting, generic sales activity, and enrichment of existing records alone.",
+  "tools": ["Clay", "ZoomInfo", "Apollo", "Sales Navigator", "Salesforce", "HubSpot", "Outreach"],
+  "queries": ["GTM engineer", "lead generation", "sales development", "business development representative"],
+  "task": "Find new B2B contacts matching a target account or buyer profile.",
+  "signals": ["find buyers", "find people by role", "people to contact", "sales intelligence", "b2b leads", "lead generation", "prospecting platform", "find prospects", "find leads", "contact database"],
+  "direct": ["sourcing contacts and accounts", "account and contact sourcing", "build target account and contact lists", "build lead lists", "build prospect lists", "source new contacts", "source qualified leads", "identify target buyers", "build the prospecting engine", "source decision makers", "identify key contacts", "identify potential leads", "research potential leads", "identify decision makers", "identify key decision makers", "find new prospects", "build lists of prospects"],
+  "related": ["TAM sourcing", "signal-driven targeting", "prospecting tools", "waterfall enrichment", "lead sourcing", "build target account lists", "identify target accounts", "research target accounts", "map decision makers"],
+  "reviewIfPresent": ["existing customers", "inbound only", "renewals", "existing accounts", "job candidates"],
+  "buyer": "Head of Revenue Operations or Sales Development",
+  "sample": "Prepare a CSV of three matching contacts with company, role, source and verification date.",
+  "question": "Which buyer role and example account should the list target?",
+  "variants": [
+    {"when": "buying committee", "sample": "Map three members of a sample buying committee with their roles and public sources.", "question": "Which account and purchase should the map cover?"},
+    {"when": "map stakeholders", "sample": "Build a two-column stakeholder map with one technical and one commercial contact per target company.", "question": "Which account and product line should the map cover?"},
+    {"when": "outbound prospecting", "sample": "Build a three-account outbound list with a decision-maker and a sourced reason to contact each one.", "question": "Which segment should these accounts represent?"},
+    {"when": "CFO", "sample": "Prepare three CFO records for the target list, each with a dated public source.", "question": "Which companies are on the target list?"},
+    {"when": "Clay", "sample": "Prepare a Clay-ready CSV with three matching contacts, role, company domain and source."},
+    {"when": "Salesforce", "sample": "Prepare three sample Salesforce contact rows with account, title and verification source."}
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireMe"
+  short_description: "Find companies hiring for work you sell"
+  default_prompt: "Use $hireme to find companies hiring for work I sell, with a source and exact quote for each match."

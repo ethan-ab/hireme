@@ -1,0 +1,8 @@
+{
+  "product": "Munch",
+  "task": "Find new B2B contacts matching a specific buyer profile, not just enrich inbound leads.",
+  "direct": ["sourcing contacts and accounts", "account and contact sourcing", "build target account and contact lists", "build lead lists", "build prospect lists", "source new contacts", "source qualified leads", "identify target buyers", "build the prospecting engine", "source decision makers"],
+  "related": ["TAM sourcing", "signal-driven targeting", "prospecting tools", "waterfall enrichment", "lead sourcing", "build target account lists"],
+  "reviewIfPresent": ["must have experience", "previously built", "prior experience", "you have built", "not responsible for", "no longer", "not required", "experience with", "experience building"],
+  "nextStep": "Read the brief and confirm the buyer, company constraints and timing. If explicit, source three examples with evidence. Otherwise ask for the missing constraint."
+}

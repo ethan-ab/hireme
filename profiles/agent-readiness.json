@@ -1,0 +1,16 @@
+{
+  "product": "Agent readiness",
+  "task": "Test whether AI assistants can discover and use a product's MCP server or app.",
+  "criteria": "Require responsibility for a customer-facing MCP server, app or agent experience. Exclude using third-party servers, internal coding assistants and past experience alone.",
+  "signals": ["agent readiness", "build MCP apps", "test your MCP server", "MCP testing", "MCP hosting"],
+  "queries": ["MCP server", "Model Context Protocol", "ChatGPT Apps", "developer platform", "agent integrations"],
+  "intentTerms": ["agent ready", "agent readiness", "agent protocols", "MCP", "Model Context Protocol", "ChatGPT apps"],
+  "direct": ["our MCP server", "our remote MCP server", "our MCP servers", "our MCP tools", "our ChatGPT app", "build a ChatGPT app", "build an MCP app", "test agent readiness", "own the MCP server"],
+  "related": ["MCP", "Model Context Protocol", "ChatGPT apps", "ChatGPT app", "agent readiness", "agent facing APIs"],
+  "reviewIfPresent": ["experience building", "familiarity with", "MCP client", "internal tools", "coding assistants", "nice to have"],
+  "promotionActions": ["build", "design", "improve", "maintain", "ship", "deploy", "own", "test", "operate", "launch", "extend"],
+  "focusTerms": ["agent readiness", "MCP server", "ChatGPT", "Claude", "OAuth", "observability"],
+  "buyer": "Developer platform or product engineering lead",
+  "sample": "Test one read-only workflow in ChatGPT and Claude. Compare tool discovery, argument accuracy and completion.",
+  "question": "Which workflows do you test across assistants before releasing an update?"
+}

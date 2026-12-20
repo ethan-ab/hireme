@@ -1,0 +1,25 @@
+{
+  "product": "Playwright",
+  "promotionSignals": ["web UI", "browser tests", "browser automation", "web application", "browser testing", "web testing"],
+  "criteria": "Requires automating browser or web UI tests. Exclude native mobile, manual testing, generic QA skills, and UI automation for non-testing tasks.",
+  "tools": ["Playwright", "Puppeteer", "Selenium", "Cypress", "WebdriverIO", "Appium"],
+  "task": "Automate end-to-end browser tests for web applications.",
+  "queries": ["QA automation engineer", "software engineer in test", "quality assurance engineer", "test automation engineer"],
+  "direct": [
+    "automate web applications", "automate browser workflows", "build browser tests",
+    "write browser tests", "build automated web tests", "maintain browser tests",
+    "maintain Playwright based", "implement Playwright based", "build Playwright tests",
+    "write Playwright tests", "maintain Playwright tests", "maintain automated UI and API tests",
+    "build and maintain automated web", "maintain regression test suites",
+    "automate UI tests", "automate browser tests", "automate web testing",
+    "build and maintain automated UI tests", "develop automated UI tests", "write automated UI tests"
+  ],
+  "related": ["end to end testing", "e2e testing", "end to end tests", "e2e tests", "UI automation", "browser automation", "Playwright", "Selenium"],
+  "reviewIfPresent": ["native mobile", "iOS", "Android", "embedded systems", "hardware", "API only", "firmware", "desktop applications", "mobile apps"],
+  "buyer": "QA lead or engineering manager",
+  "sample": "Prepare a reproducible browser test for a public navigation flow, including a failed assertion and a trace.",
+  "question": "Which web flow regresses most often, and which browsers matter?",
+  "variants": [
+    {"when": "Playwright", "sample": "Show a trace that explains a flaky test in a small Playwright example. Check whether the team already uses the tool."}
+  ]
+}

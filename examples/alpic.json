@@ -1,0 +1,26 @@
+{
+  "product": "Alpic",
+  "intentTerms": ["agent ready", "agent readiness", "agent protocols", "MCP", "Model Context Protocol", "ChatGPT apps"],
+  "task": "Build, deploy or test a product's MCP server or ChatGPT app so external AI agents can use its API.",
+  "criteria": "Require responsibility for building, operating or improving a product's own MCP tools, MCP servers, ChatGPT apps or agent-facing APIs. Exclude using third-party servers as a client, internal coding assistants, broad AI interests, and experience alone.",
+  "queries": ["MCP server", "Model Context Protocol", "ChatGPT Apps", "developer platform", "agent integrations"],
+  "signals": ["MCP app", "MCP server", "agent readiness", "ChatGPT Apps"],
+  "focusTerms": ["agent readiness", "MCP server", "MCP servers", "ChatGPT Apps", "Claude", "OAuth", "observability", "agentic commerce"],
+  "direct": [
+    "build MCP servers", "building MCP servers", "develop MCP servers", "deploy MCP servers", "maintain MCP servers",
+    "our MCP server", "our MCP servers", "our remote MCP server", "own the MCP server", "build an MCP server",
+    "build and maintain MCP servers", "build MCP apps", "build ChatGPT apps", "our ChatGPT app",
+    "our MCP tools", "our MCP integrations", "test agent readiness"
+  ],
+  "related": ["MCP", "Model Context Protocol", "MCP servers", "MCP server", "MCP tools", "MCP apps", "ChatGPT apps", "ChatGPT app", "agent facing APIs", "agent readiness", "FastMCP"],
+  "promotionActions": ["build", "building", "own", "ship", "deploy", "deliver", "maintain", "develop", "design", "implement", "expose", "operate", "launch", "create", "expand", "improve", "scale", "extend"],
+  "promotionSignals": ["MCP", "Model Context Protocol", "ChatGPT apps", "ChatGPT app", "agent facing APIs", "agent readiness", "FastMCP"],
+  "reviewIfPresent": ["experience building", "familiarity with", "nice to have", "bonus points", "MCP client", "MCP clients", "third party MCP servers", "internal tools", "coding assistants", "Microsoft Certified Professional"],
+  "buyer": "Developer platform lead or product engineering lead",
+  "sample": "Pick a public API workflow and outline a test showing whether ChatGPT and Claude can discover the correct tool, supply valid arguments and complete the task.",
+  "question": "Which customer workflow would you most like to test across AI assistants?",
+  "variants": [
+    {"when": "MCP server", "sample": "Compare how two assistants discover and call one read-only tool. Document where they fail and propose a regression test.", "question": "How do you catch changes in tool selection when you release a new version of the server?"},
+    {"when": "ChatGPT app", "sample": "Sketch how one existing customer journey would work inside ChatGPT, including success and recovery steps.", "question": "Where are users dropping out of that journey today?"}
+  ]
+}

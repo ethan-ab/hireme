@@ -1,0 +1,24 @@
+name: Report a missed or misleading match
+description: Help improve a profile using a fictional or anonymized example.
+body:
+  - type: input
+    id: offer
+    attributes:
+      label: Profile name
+      placeholder: seo
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: Smallest fictional example that reproduces the problem
+      description: Leave out personal data, private URLs and exported reports.
+      placeholder: We are hiring an SEO agency project manager.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what should happen instead?
+    validations:
+      required: true

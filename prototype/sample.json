@@ -1,0 +1,113 @@
+{
+  "product": "Munch",
+  "task": "Find new B2B contacts matching a specific buyer profile, not just enrich inbound leads.",
+  "nextStep": "Read the brief and confirm the buyer, company constraints and timing. If explicit, source three examples with evidence. Otherwise ask for the missing constraint.",
+  "postings": 339,
+  "boards": [
+    {
+      "company": "9fin",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/9fin",
+      "count": 35
+    },
+    {
+      "company": "CommerceIQ",
+      "url": "https://boards-api.greenhouse.io/v1/boards/commerceiq/jobs?content=true",
+      "count": 14
+    },
+    {
+      "company": "Echelon",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/echelon",
+      "count": 4
+    },
+    {
+      "company": "Handshake",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/handshake",
+      "count": 75
+    },
+    {
+      "company": "Marqeta",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/marqeta-inc",
+      "count": 22
+    },
+    {
+      "company": "Perplexity",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/perplexity",
+      "count": 152
+    },
+    {
+      "company": "Trellis AI",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/runtrellis",
+      "count": 18
+    },
+    {
+      "company": "Singular",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/singular",
+      "count": 19
+    }
+  ],
+  "errors": [],
+  "shortlist": [
+    {
+      "company": "CommerceIQ",
+      "title": "GTM Engineer",
+      "url": "https://job-boards.greenhouse.io/commerceiq/jobs/8231399003",
+      "phrase": "sourcing contacts and accounts",
+      "evidence": "Build and maintain an automated, always-on process for sourcing contacts and accounts that match our ideal customer profile (ICP), using data providers such as ZoomInfo or Clay."
+    },
+    {
+      "company": "Echelon",
+      "title": "GTM Engineer",
+      "url": "https://jobs.ashbyhq.com/echelon/ea75f54e-8346-4b7f-93e2-3a6200ffb6f5",
+      "phrase": "account and contact sourcing",
+      "evidence": "Stand up Clay as the core of our outbound data layer: account and contact sourcing, waterfall enrichment, and CFO-level verification for our target list."
+    },
+    {
+      "company": "Handshake",
+      "title": "GTM Engineer",
+      "url": "https://jobs.ashbyhq.com/handshake/fe9f2b1d-8d8f-49d9-bebc-9268f4d9b5da",
+      "phrase": "build lead lists",
+      "evidence": "- Scale outreach: build lead lists that keep growing, enrichment and scoring workflows in tools like Clay, and sequences that reach new segments and re-engage past partners."
+    },
+    {
+      "company": "Trellis AI",
+      "title": "GTM Engineer",
+      "url": "https://jobs.ashbyhq.com/runtrellis/cecb37d5-0b96-40bd-87f3-ebb2140145e7",
+      "phrase": "build target account and contact lists",
+      "evidence": "- Build the prospecting engine: Use Clay, enrichment APIs, and LLMs to build target account and contact lists by segment, specialty drug spend, EMR, and tech stack"
+    }
+  ],
+  "review": [
+    {
+      "company": "9fin",
+      "title": "GTM Engineer",
+      "url": "https://jobs.ashbyhq.com/9fin/11f9052e-3437-486d-93ef-52879dee871b",
+      "phrase": "TAM sourcing",
+      "evidence": "- Own Clay end to end: design, build, document and maintain workflows, Functions and Audiences across our prioritised use cases, such as inbound enrichment, scoring and routing, job change, closed-lost re-engagement, signal-based pipeline generation, TAM sourcing, CRM enrichment and hygiene, event prep, and renewal risk signals.",
+      "reason": "Adjacent task only"
+    },
+    {
+      "company": "CommerceIQ",
+      "title": "Business Development Representative ",
+      "url": "https://job-boards.greenhouse.io/commerceiq/jobs/7983633003",
+      "phrase": "prospecting tools",
+      "evidence": "Experience using sales and prospecting tools such as LinkedIn Sales Navigator, CRM platforms, sequencing tools, and AI-powered productivity tools is a plus.",
+      "reason": "Adjacent task only"
+    },
+    {
+      "company": "Perplexity",
+      "title": "Growth GTM Engineer, Revenue Operations",
+      "url": "https://jobs.ashbyhq.com/Perplexity/e916f0c8-5a31-4bb6-b4e3-7c4a64b95fda",
+      "phrase": "prospecting tools",
+      "evidence": "You'll also put lead and account scores to work with Data Science, who own the scoring models, and help deliver our BDRs' prospecting tools.",
+      "reason": "Adjacent task only"
+    },
+    {
+      "company": "Singular",
+      "title": "GTM Engineer",
+      "url": "https://jobs.ashbyhq.com/singular/3c2f32e1-8814-4015-97b1-a6d525130110",
+      "phrase": "signal-driven targeting",
+      "evidence": "We are moving toward more precision, more signal-driven targeting, and stronger systems that support execution at scale.",
+      "reason": "Adjacent task only"
+    }
+  ]
+}
