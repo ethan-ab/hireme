@@ -15,7 +15,9 @@ hireme example.com --offer "solar panel installation" --source boards
 hireme https://www.klientboost.com --profile paid-media --limit 5
 ```
 
-Use public wording only. Search terms extracted from the page or your description can be sent to YubHub and Himalayas. `--source boards` skips this step. `--query` overrides public discovery terms and leaves matching rules intact. `--profile` explicitly selects a saved template, optionally using the website to refine its focus. A custom search can be saved with `--save-profile mine.json`.
+Use public wording only. Search terms extracted from the page or your description and their local vocabulary alternatives can be sent to YubHub and Himalayas. `--source boards` skips this step. `--query` overrides public discovery terms and leaves matching rules intact. `--profile` explicitly selects a saved template, optionally using the website to refine its focus. A custom search can be saved with `--save-profile mine.json`.
+
+The [local vocabulary](../src/vocabulary.ts) expands common tasks into phrases used by employers. For example, a meeting scheduling search can find a job that assigns calendar management. A small glossary maps selected French, German and Spanish phrases to English. For other wording, supply an English description with `--offer`. Inspect the actual outbound terms in `market.searches` in JSON.
 
 Check `detectedSignals` and `task` in JSON. Phrase extraction and job matching work best in English. A slogan, a broad feature list or a page that needs JavaScript may give weak results. Choose a specific product page or supply the work yourself when that happens.
 
@@ -67,7 +69,7 @@ hireme --profile prospecting --query "sales development" --query "GTM engineer" 
 hireme --profile prospecting --source boards
 ```
 
-Use one to five terms and 1–20 pages per term. The scan covers a sample of the market. A listing published through different sites may count twice. The report groups matching employer names case-insensitively. Check aliases and staffing agencies before contacting anyone.
+Use one to five terms and 1–20 pages per term. The scan covers a sample of the market. The report keeps the first matching listing per URL. It also collapses matching listings with identical normalized titles and full descriptions of at least 500 normalized characters, even across employer aliases. The JSON field `duplicatePostings` counts these removals before AI review. Total postings scanned can still include copies. Edited copies can slip through and identical boilerplate can hide a distinct role. Check the original listing before acting.
 
 Custom profiles without `queries` and runs with `--boards FILE` default to boards only. Use `--source all` with a profile containing queries, or supply `--query`, to include discovery. Only public role keywords go to the search providers. Keep confidential information out of those fields.
 

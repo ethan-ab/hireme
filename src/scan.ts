@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { clean, contains, jobText, normalize } from './text.js'
 import { download } from './network.js'
 import { discover, discoverBoards, type Market } from './market.js'
@@ -83,7 +84,8 @@ export function matcher(profile: Profile, context = false) {
     let bestIndex = -1
     for (const [index, evidence] of lines.entries()) {
       const sentence = ' ' + normalize(evidence) + ' '
-      const match = ({key}: {key: string}) => sentence.includes(key)
+      const match = ({key}: {key: string}) => sentence.includes(key) &&
+        (!automatic || key !== ' geo ' || /\bGEO\b/.test(evidence) && !/\bgeo(?:graph|[- ](?:location|target|region|market|data|specific|based|fenc))/i.test(evidence))
       const exact = direct.find(match)
       const found = exact || related.find(match)
       if (!found) continue
@@ -99,7 +101,7 @@ export function matcher(profile: Profile, context = false) {
         continue
       }
       const variant = profile.variants?.find(v => contains(sentence, v.when))
-      const priority = variant ? 2 : 1
+      const priority = variant || (automatic && found.phrase.includes(' ') && exact) ? 2 : 1
       if (!best || priority > best.priority) {
         bestIndex = index
         best = {...base, priority, sample: variant?.sample || profile.sample || profile.nextStep,
@@ -144,6 +146,17 @@ export function matcher(profile: Profile, context = false) {
 export async function scan(profile: Profile, boards: Board[], limit: number,
   load: (url: string) => Promise<string> = download, market?: Market, ai?: Qualification) {
   const classify = matcher(profile, Boolean(ai))
+  // Match syndicated copies across feeds, without merging companies just
+  // because they share a title, an excerpt, or a short template.
+  const fingerprints = new WeakMap<Hit,string>()
+  function remember(job: Job, hit: Hit) {
+    if (job.text.length >= 500) {
+      const body = normalize(job.text)
+      if (body.length >= 500) fingerprints.set(hit,createHash('sha256')
+        .update(normalize(job.title)+'\n'+body).digest('hex'))
+    }
+    return hit
+  }
   const results: {company: string, hits: Hit[], count: number, error?: string, stale?: boolean}[] = []
   async function worker(queue: IterableIterator<[number, Board]>, offset = 0) {
     for (const [i, board] of queue) {
@@ -155,7 +168,7 @@ export async function scan(profile: Profile, boards: Board[], limit: number,
           if (seen.has(job.url)) continue
           seen.add(job.url)
           const hit = classify(job)
-          if (hit) hits.push({...hit, source: board[1]})
+          if (hit) hits.push(remember(job,{...hit, source: board[1]}))
         }
         results[offset + i] = {company, hits, count: seen.size}
       } catch (error) {
@@ -177,8 +190,15 @@ export async function scan(profile: Profile, boards: Board[], limit: number,
   const [discovery] = await Promise.all([remote, directory && runBatch(directory.boards, boards.length)])
   const companies = new Map<string, {company: string, roles: Hit[]}>()
   const seen = new Set<string>()
+  const copies = new Set<string>()
+  let duplicatePostings = 0
   function add(company: string, hit: Hit) {
-    if (seen.has(hit.url)) return
+    const fingerprint = fingerprints.get(hit)
+    if (seen.has(hit.url) || (fingerprint && copies.has(fingerprint))) {
+      duplicatePostings++
+      return
+    }
+    if (fingerprint) copies.add(fingerprint)
     seen.add(hit.url)
     const key = company.toLowerCase()
     if (!companies.has(key)) companies.set(key, {company, roles: []})
@@ -187,7 +207,7 @@ export async function scan(profile: Profile, boards: Board[], limit: number,
   for (const {company, hits} of results) for (const hit of hits) add(company, hit)
   for (const job of discovery?.jobs ?? []) {
     const hit = classify(job)
-    if (hit) add(job.company, {...hit, source: 'Himalayas', expiresAt: job.expiresAt})
+    if (hit) add(job.company, remember(job,{...hit, source: 'Himalayas', expiresAt: job.expiresAt}))
   }
   const candidates = [...companies.values()]
   const productName = normalize(profile.product.replace(/\.(com|dev|io|app|ai)$/i,''))
@@ -238,7 +258,7 @@ export async function scan(profile: Profile, boards: Board[], limit: number,
   return {
     product: profile.product, task: profile.task, suggestedBuyer: profile.buyer,
     recipe: profile.recipe, detectedSignals: profile.detectedSignals, focus: profile.focus,
-    checkedAt: new Date().toISOString(), qualification, commercialCounts, competitors,
+    checkedAt: new Date().toISOString(), qualification, commercialCounts, competitors, duplicatePostings,
     boards: results.map(({company, count, error, stale}, i) => ({company, count, error, stale,
       discoveredBy: i >= boards.length ? 'YubHub' : undefined})),
     market: discovery && directory && {

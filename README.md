@@ -45,7 +45,7 @@ node bin/hireme.js alpic.ai --signal build_vs_buy
 node bin/hireme.js --offer "contract review and renewal tracking"
 ```
 
-Check the detected terms. If a site is vague, blocked or covers multiple products, use `--offer` to describe the work in public terms. HireMe sends short search phrases to public job services. Use `--source boards` to skip keyword discovery.
+Check the detected terms. HireMe expands common phrases into the wording used in job descriptions, including a small French, German and Spanish glossary. If a site is vague, blocked or covers multiple products, use `--offer` to describe the work in English. HireMe sends short search phrases to public job services. Use `--source boards` to skip keyword discovery.
 
 <details>
 <summary><strong>Install the <code>hireme</code> command</strong></summary>

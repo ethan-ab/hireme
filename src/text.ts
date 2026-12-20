@@ -19,11 +19,13 @@ export function parsePage(html: string) {
   const blocks = new Set(['p', 'li', 'br', 'div', 'section', 'h1', 'h2', 'h3', 'h4', 'title', 'nav', 'header', 'footer'])
   const hidden = new Set(['style', 'script', 'svg', 'template', 'noscript'])
   const headings: string[] = []
+  let language: string | undefined
   let subheading = ''
   let inSubheading = false
   let skip = 0, inTitle = false, inHeading = false, title = '', heading = '', description = '', text = ''
   const parser = new Parser({
     onopentag(name, attrs) {
+      if (name === 'html') language = attrs.lang?.toLowerCase().split(/[-_]/)[0]
       if (hidden.has(name)) skip++
       if (skip) return
       if (blocks.has(name)) text += '\n'
@@ -57,7 +59,7 @@ export function parsePage(html: string) {
     }
   })
   parser.end(html)
-  return { title: clean(title), heading: clean(heading), description: clean(description), headings, text }
+  return { title: clean(title), heading: clean(heading), description: clean(description), headings, text, language }
 }
 
 export function jobText(content: string) {

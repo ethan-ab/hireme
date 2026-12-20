@@ -13,10 +13,10 @@ export type Category = keyof typeof categories
 export type Commercial = { category: Category, evidence: string }
 export const commercialRank = { seeking: 5, build_vs_buy: 4, existing: 3, internal: 2, unclear: 1, competitor: 0 }
 
-const provider = /\b(agenc(?:y|ies)|vendors?|consultanc(?:y|ies)|service providers?|external partners?|freelancers?|consultants?|external recruiters?|search firms?|3pl partners?)\b/
+const provider = /\b(agenc(?:y|ies)|vendors?|consultanc(?:y|ies)|service providers?|external partners?|freelancers?|consultants?|external recruiters?|search firms?|3pl partners?|(?:3pl|third party logistics) providers?)\b/
 const unrelated = /\b(government|federal|regulatory) agenc|unsolicited|agency resumes|agency submissions|high agency|equal opportunity|privacy policy|background checks?|agencies please|recruitment events?/
 const negative = /\b(no|not|never|without|avoid|don t|doesn t|won t|previously|used to|former|instead of|rather than|move away from|bring in house|bringing in house|if needed|as needed|when needed|may include)\b/
-const qualification = /\b(experience|experienced in|familiarity|knowledge|track record|proven|ability to|preferred|a plus|skills in|background in|nice to have|years? (?:of |in |working )|in house or agency|agency or in house)\b/
+const qualification = /\b(experience|experienced in|familiarity|knowledge|track record|proven|ability to|preferred|a plus|skills in|background in|your background|nice to have|years? (?:of |in |working )|in house or agency|agency or in house)\b/
 const clientDelivery = /\b(?:client websites?|client accounts?|our clients websites?|our clients organic|our clients seo|clients seo|seo clients|portfolio of (?:\w+ ){0,4}clients|across multiple clients|for (?:our |assigned |multiple )?clients|client seo|multiple client sites|client campaigns|client sites|clients campaigns)\b/
 const intermediary = /\b(?:our client (?:is|a|seeks|needs|wants)|on behalf of (?:our|a|the) client|for one of our clients|one of our clients is (?:looking|seeking|hiring)|recruiting for (?:a|our) client|our (?:\w+ ){1,4}client is (?:looking|seeking|hiring)|our client s team|our client based in|client of ours|client interview)\b/
 const ongoing = /\b(manag(?:e|es|ing)|direct|oversee|coordinate|brief|supervise|work(?:ing)? (?:closely )?with|partner(?:ing)? with|collaborat(?:e|ing) with|supported by|support from|in partnership with|budget for|allocat(?:e|ing)|pay|spend on|invest in|hold accountable|maintain relationships with)\b/
@@ -40,8 +40,13 @@ export function buildDecision(lines: string[], terms: string[]): Commercial | un
       // Separate coordinated duties ("own SEO and decide whether to build or buy payroll").
       const left = before.split(/\band (?=decide|choose|assess|evaluate|weigh|determine|make|lead|own|drive)/).at(-1)!
       const right = text.slice(match.index+match[0].length).split(/\band (?:build|own|manage|maintain|improve|develop|support|lead|run)\b/)[0]
-      const nearby = left.slice(-90) + match[0] + right.slice(0,90)
-      if (terms.some(term=>contains(nearby,term))) {
+      // When the object is explicit, a different subject elsewhere in the
+      // sentence (e.g. a security review) cannot qualify that decision.
+      const object = /^ (?:evaluations? |decisions? |assessments? )?(?:for|on|of) (.+)/.exec(right)
+      const nearby = object ? object[1].split(/\b(?:then|while|before|after|including)\b/)[0].slice(0,90)
+        : left.slice(-90) + match[0] + right.slice(0,90)
+      const scoped = nearby.replace(/\b(?:security|compliance|legal) (?:reviews?|tradeoffs?|requirements?|considerations?)\b/g,'')
+      if (terms.some(term=>contains(scoped,term))) {
         return {category:'build_vs_buy',evidence:clause.trim()}
       }
     }
@@ -86,7 +91,7 @@ export function commercial(lines: string[], serviceTerms: string[], task: string
   const terms = serviceTerms.map(normalize)
   const inScope = (text: string) => terms.some(term => contains(text,term))
   const recruiting = inScope('staffing recruitment recruiting')
-  const marketing = inScope('seo paid media graphic design web design video editing')
+  const marketing = inScope('seo paid media graphic design web design video editing digital pr generative engine optimization')
   const deliversToBrands = marketing && lines.some(line=>/\bour client brands\b/i.test(line))
   const broker = intermediaryEvidence(lines)
   if (broker) return {category:'unclear',evidence:broker}
@@ -94,7 +99,7 @@ export function commercial(lines: string[], serviceTerms: string[], task: string
   let moving: string | undefined
   for (const raw of lines) {
     for (const sentence of raw.split(/(?<=[.!?])(?=[A-Z])|(?:\s*[•●]\s*)/)) {
-      if (!/agenc|client|vendor|freelanc|consult|provider|partner|rfp|proposals?|tender|recruiter|search firm|in.house/i.test(sentence)) continue
+      if (!/agenc|client|vendor|freelanc|consult|provider|partner|rfp|proposals?|tender|recruiter|search firm|in.house|3pl|third.party logistics/i.test(sentence)) continue
       const text = normalize(sentence)
       if (unrelated.test(text)) continue
       const scoped = inScope(text)
@@ -117,6 +122,9 @@ export function commercial(lines: string[], serviceTerms: string[], task: string
           (clientDelivery.test(text) && (scoped || (marketing && /\b(campaigns|websites?|organic)\b/.test(text))))) {
         return {category:'competitor',evidence:sentence}
       }
+      if (marketing && scoped && /\b(?:client brand|client visibility|for client brands|our clients|clients websites|tailored to client objectives)\b/.test(text)) {
+        return {category:'competitor',evidence:sentence}
+      }
       if (!scoped) {
         if (/\b(?:external agencies|agency partners|specialized agencies)\b/.test(text)) unclear ??= sentence
         continue
@@ -126,19 +134,28 @@ export function commercial(lines: string[], serviceTerms: string[], task: string
         seeking ??= sentence
         continue
       }
+      if (inScope('third party logistics 3pl') && /\b(?:3pl|third party logistics) (?:providers?|warehouses?|partners?)\b/.test(text) &&
+          /\b(?:oversight|manage|coordinate|managing|oversee|work with|working with)\b/.test(text)) {
+        existing ??= sentence
+        continue
+      }
       if (!provider.test(text)) continue
+      // Paying invoices or tracking suppliers in a budget isn't evidence
+      // that an outside supplier performs the matched task.
+      if (!provider.test(text.replace(/\bvendor (?:invoices?|payments?|bills?|expenses?|relationships?|records?|accounts?|onboarding|to warehouse)\b/g,''))) continue
+      if (/\b(?:telecom|telecommunications) expense management\b/.test(text) && !terms.some(t=>/\btelecom/.test(t))) continue
       unclear ??= sentence
       if (/\b(?:sourcing|planning|procurement)\s*[,;]\s*(?:agency|vendor)\s+(?:management|coordination)/i.test(sentence)) continue
       if (/\b(agency client|agency content|agency account|agency side|agency team|vendor stack|agency liaison|agency workflows|vendor management skills)\b/.test(text)) continue
       // Recruiting teams also pay for events and software. Only a recruiting
       // provider named as such supports an external search relationship.
       if (recruiting && !/\b(?:(?:recruiting|recruitment|staffing|executive search|talent acquisition) (?:agencies|agency|firms?)|external recruiters?|search firms?)\b/.test(text)) continue
-      const linked = terms.some(term => {
-        const parts = (' ' + text + ' ').split(' ' + term + ' ')
+      const linked = sentence.split(/[,;•]/).some(clause=>terms.some(term => {
+        const parts = (' ' + normalize(clause) + ' ').split(' ' + term + ' ')
         return parts.length > 1 && parts.some((part,i) =>
           (i > 0 && provider.test(part.split(' ').slice(0,7).join(' '))) ||
           (i < parts.length - 1 && provider.test(part.split(' ').slice(-7).join(' '))))
-      })
+      }))
       const incumbent = /\b(?:our|existing|current|incumbent) (?:\w+ ){0,3}(?:agency|agencies|vendors?|service providers?|freelancers?|external recruiters?)\b/.test(text)
       const partnerBrief = /\b(?:our|external) agency partners to (?:set|manage|run|develop|execute|lead)\b/.test(text)
       if ((linked || partnerBrief || terms.some(term => provider.test(term) && contains(text,term))) &&

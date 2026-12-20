@@ -1,5 +1,6 @@
 import { clean, contains, normalize, parsePage } from './text.js'
 import { validateProfile, type Profile } from './profile.js'
+import { englishTerms, expandTerms } from './vocabulary.js'
 
 // Boundaries and marketing filler, independent of the industry being searched.
 const filler = new Set((
@@ -15,13 +16,14 @@ const filler = new Set((
   'page loading access denied enable javascript browser moment please wait just error check ' +
   'instant instantly fast so only most keep go measure run whether less lives moving surface custom implement ' +
   'reliable right enterprise both offers offer save handles than watch streamline type entire based small large hours ' +
-  'quickly success also like without deploy amazing lets let made ' +
+  'quickly success also like without deploy amazing lets let made around been named full simplifies ' +
   'et à des de pour les la le un une en qui votre vos est ou du notre dans sur aux plus par'
 ).split(' '))
 
 const unsafe = /@|https?:|www\.|\b\w+\.\w+\b|\d{5}|[<>{}=\\]|\b(?:ignore|disregard|previous|instructions?|prompt|token|secret|captcha|forbidden|robot|verify you|access denied|enable javascript|just a moment|page not found|checking your browser)\b/i
 const vague = /^(?:agents?|context|knowledge|revenue|time|profit|search|visibility|data|insights|operations|reports?|management|market|leaders?|shared brain|operating system|real time|homepage|prospects?|approach|opportunity|generation|enterprise|overview|millions?|worldwide|solutions?|integrations?|customer|cloud|service|support|content|design)$/i
-const action = /\b(?:build|develop|test|implement|deliver|own|maintain|improve|perform|conduct|run|manage|handle|operate|process|design|create|lead|oversee|monitor|optimize|support|integrate|automate|review|coordinate|track|provide|accept|audit|negotiate|prepare|analyze|responsible for|in charge of)\b/i
+const incidental = /^(?:follow ups?|payment links?|brands?|answers?|meetings?|logging|receipts?|expenses?|security|payments?|enterprises?|startups?|teams?|sales|marketing|(?:meeting )?prep|contact management|mobile apps?|including .+|logging you)$/i
+const action = /\b(?:build|develop|test|implement|deliver|own|maintain|improve|perform|conduct|run|manage|handle|operate|process|design|create|lead|oversee|monitor|optimize|integrate|automate|review|coordinate|track|provide|accept|audit|negotiate|prepare|analyze|resolve|schedule|book|respond to|triage|responsible for|in charge of)\b/i
 
 // A noun phrase alone is never a job assignment.
 export function assignedTask(text: string, key: string) {
@@ -41,7 +43,7 @@ function topics(page: ReturnType<typeof parsePage>, domain: string) {
   for (const [i,raw] of headers.entries()) {
     if (i>2 && raw.length>80) continue
     if (unsafe.test(raw)) continue
-    for (const part of raw.slice(0,500).split(/(?<=[.!?])\s+|[|,;:?!•–—()[\]\/&]/)) {
+    for (const part of raw.slice(0,500).replace(/\bfull[- ]service\b/gi,' ').split(/(?<=[.!?])\s+|[|,;:?!•–—()[\]\/&]/)) {
       if (/[a-z][A-Z][a-z].*[a-z][A-Z][a-z]/.test(part)) continue
       let words: string[] = []
       const flush = () => {
@@ -56,14 +58,16 @@ function topics(page: ReturnType<typeof parsePage>, domain: string) {
               group.some(w=>w.length > 24) || /^\d/.test(key)) continue
           const acronym = /^[A-Z]{2,8}(?: \d{1,4})?$/.test(phrase)
           const repeats = (' '+text+' ').split(' '+key+' ',5).length-1
-          if (n === 1 && !acronym && (key.length < 5 || (i > 0 && repeats < 2) || i>2)) continue
+          const capability = i===1 && /(?:ability|ation|ment|ing|ics)$/.test(key)
+          if (n === 1 && !acronym && (key.length < 5 || (i>0 && repeats<2 && !capability) || i>2)) continue
           if (i > 2 && (repeats < 2 || !acronym && group.length>2)) continue
+          if (incidental.test(key) && i>0) continue
           // Incidental outcomes in marketing copy ("guest experience") alone
           // are poor evidence for the seller's primary business.
           if (i>=2 && /\b(?:experience|efficiency|insights|performance|results|success)$/.test(key) &&
               !contains(normalize(page.title+' '+page.heading),key)) continue
           if (i === 2 && !acronym && repeats === 0 && n>2) continue
-          const score = (i === 0 ? 10 : i === 1 ? 7 : i === 2 ? 5 : 2) +
+          const score = (i === 0 || capability ? 10 : i === 1 ? 7 : i === 2 ? 5 : 2) +
             (n === 1 && !acronym ? -4 : 2) + Math.min(repeats,4) - Math.max(0,n-3)
           const existing = candidates.get(key)
           if (!existing) candidates.set(key,{phrase,score,sources:new Set([i])})
@@ -75,7 +79,7 @@ function topics(page: ReturnType<typeof parsePage>, domain: string) {
       }
       for (const word of [...(part.match(/[\p{L}\d]+/gu) ?? []),'']) {
         const lower = word.toLowerCase()
-        const branded = lower === brand || lower.length>=5 && ['get'+lower,'use'+lower,lower+'app'].includes(brand)
+        const branded = lower === brand || lower.length>=5 && ['get'+lower,'use'+lower,lower+'app',lower+'hq'].includes(brand)
         if (!word || branded || filler.has(lower) || lower === 'ai' || (lower.length===1 && !/\d/.test(lower))) {
           flush()
           words = []
@@ -88,6 +92,8 @@ function topics(page: ReturnType<typeof parsePage>, domain: string) {
   for (const {phrase,score} of ranked) {
     if (score<7 || selected.length===5) break
     const key = normalize(phrase)
+    if (incidental.test(key) && ranked.some(c=>!incidental.test(c.phrase) && c.score>=7)) continue
+    if (/^(?:logging|each)\b/.test(key)) continue
     const root = key.replace(/s$/,'')
     if (selected.some(s=>contains(normalize(s).replace(/s$/,''),root) || contains(key,s))) continue
     selected.push(phrase)
@@ -98,21 +104,25 @@ function topics(page: ReturnType<typeof parsePage>, domain: string) {
 export type Draft = (product:string,excerpt:string)=>Promise<Profile | undefined>
 
 export async function deriveOffer(product: string, page: ReturnType<typeof parsePage>, draft?: Draft) {
-  // Only short phrases from public page metadata/headings become discovery
-  // queries. Neither model output nor arbitrary body text controls requests.
-  const topicsFound = topics(page,product)
+  // Only public heading/metadata phrases and their local vocabulary entries
+  // become discovery queries. Model output stays local.
+  const header = [page.title,page.heading,page.description.slice(0,350)].filter(s=>!unsafe.test(s)).join(' · ')
+  const translated = page.language === 'en' ? [] : englishTerms(header)
+  const topicsFound = translated.length ? translated.slice(0,5) : topics(page,product)
   const excerpt = clean([page.title,page.heading,page.description.slice(0,320),
     ...new Set(page.headings.slice(0,8))].join('\n')).slice(0,1000)
   if (!topicsFound.length) {
     if (!draft || excerpt.length<50 || unsafe.test(excerpt)) return
     return draft(product,excerpt)
   }
-  const queries = [...topicsFound]
+  const expanded = expandTerms(topicsFound)
+  const queries = expanded.slice(0,5)
   const scope = new Intl.ListFormat('en',{type:'disjunction'}).format(topicsFound.slice(0,3))
-  const terms = new Set(topicsFound.map(normalize))
+  const terms = new Set(expanded.map(normalize))
   for (const term of [...terms]) {
-    if (term.endsWith('s') && !/(?:ss|ics|us|is)$/.test(term)) terms.add(term.slice(0,-1))
-    else if (term.includes(' ') && !/(?:s|ing|ity|ment|tion|ance|ware|ence|ure|y)$/.test(term)) terms.add(term+'s')
+    if (term.endsWith('ies')) terms.add(term.slice(0,-3)+'y')
+    else if (term.endsWith('s') && !/(?:ss|ics|us|is)$/.test(term)) terms.add(term.slice(0,-1))
+    else if (term.includes(' ') && !/(?:s|ing|ity|ment|tion|ance|ware|ence|ure|y|ch|support|pr)$/.test(term)) terms.add(term+'s')
     if (term.endsWith('iness')) terms.add(term.slice(0,-5)+'y')
   }
   const body = normalize(page.text.slice(0,80000))
@@ -140,7 +150,7 @@ export async function deriveOffer(product: string, page: ReturnType<typeof parse
     const verb = [stem,stem+'e',stem.replace(/(.)\1$/,'$1')].find(v=>action.test(v))
     if (verb) direct.push(verb+' '+object,verb+' '+object+'s')
   }
-  const generated = draft ? await draft(product,excerpt) : undefined
+  const generated = draft && !translated.length ? await draft(product,excerpt) : undefined
   const stem = (word:string)=>word.replace(/(?:ing|es|s)$/,'')
   const words = new Set(related.flatMap(t=>t.split(' ')).filter(w=>w.length>=3 && !vague.test(w)).map(stem))
   const relevant = (s:string)=>normalize(s).split(' ').some(w=>words.has(stem(w)))
@@ -149,7 +159,7 @@ export async function deriveOffer(product: string, page: ReturnType<typeof parse
   return validateProfile({
     product, recipe:grounded ? 'local-draft' : 'website', detectedSignals:topicsFound,
     task:grounded ? grounded.task+' ('+scope+')' : 'Look for work involving '+scope+'.',
-    queries, focus:topicsFound, intentTerms:related, serviceTerms:topicsFound,
+    queries, focus:expanded, intentTerms:related, serviceTerms:expanded,
     direct:[...new Set([...direct,...modelPhrases])], related,
     reviewIfPresent:['nice to have','prior experience','familiarity with','previously','preferred','not required',
       'you have','passion for','interest in','no experience','will not','never','not expected to'],

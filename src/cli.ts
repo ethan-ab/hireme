@@ -82,7 +82,7 @@ async function automaticOffer(input: string | undefined, offer: string | undefin
     } finally { rl.close() }
   }
   if (offer !== undefined) {
-    const result = await deriveOffer(domain,{title:clean(offer),heading:'',headings:[],description:'',text:offer},draft)
+    const result = await deriveOffer(domain,{title:clean(offer),heading:'',headings:[],description:'',text:offer,language:undefined},draft)
     if (result) return result
     reason = 'Could not identify specific work in the description.'
   }
@@ -125,6 +125,7 @@ export function render(report: DisplayReport) {
       (report.matchedCompanies === 1 ? ' company' : ' companies') + ' matched · ' + report.review.length + ' to review'
   ]
   const counts = report.commercialCounts
+  if (report.duplicatePostings) lines.push('Duplicate matches removed · ' + report.duplicatePostings)
   if (report.recipe === 'local-draft' || report.recipe === 'website') {
     lines.push('Detected terms · ' + report.detectedSignals?.join(', '))
     if (report.recipe === 'local-draft' && !market) lines.push('Local draft · boards only. Use --query to include market search.')
