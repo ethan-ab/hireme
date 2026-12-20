@@ -27,7 +27,14 @@
 
 ## Quickstart
 
-From the repository root with Node.js 20.19+ and npm, try the offline demo.
+With Node.js 20.19+ and npm, try the [published CLI](https://www.npmjs.com/package/hireme-local) without cloning the repository:
+
+```sh
+npx -y hireme-local@latest demo
+npx -y hireme-local@latest https://victorious.com --limit 5
+```
+
+To run the offline demo from a source checkout instead, start in the repository root:
 
 ```sh
 npm ci
@@ -50,15 +57,14 @@ Check the detected terms. HireMe expands common phrases into the wording used in
 <details>
 <summary><strong>Install the <code>hireme</code> command</strong></summary>
 
-After `npm ci`, build and verify the local package. If you have the release archive, skip the first command and use its path in the second.
+Install the published package globally:
 
 ```sh
-npm run check:package
-npm install --global ./release/hireme-local-0.1.0.tgz
+npm install --global hireme-local
 hireme --version
 ```
 
-Use the local archive. The public npm package named `hireme` belongs to a different project.
+The package is `hireme-local`, but the command is `hireme`. The public npm package named `hireme` belongs to a different project.
 
 </details>
 
